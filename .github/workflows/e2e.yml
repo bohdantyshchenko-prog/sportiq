@@ -146,7 +146,7 @@ jobs:
           await context.close();
 
           // Cloud identity contract: real auth/client code with mocked external infrastructure.
-          const cloudContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+          const cloudContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
           const cloudPage = await cloudContext.newPage();
           const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
           const accessToken = `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: '11111111-1111-4111-8111-111111111111', email: 'beta@example.com', exp: Math.floor(Date.now() / 1000) + 3600, user_metadata: { display_name: 'Cloud Analyst' } })}.test`;
@@ -178,7 +178,8 @@ jobs:
 
           await cloudPage.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
           await cloudPage.locator('.identity-gate').waitFor({ state: 'visible' });
-          if (await cloudPage.locator('[data-auth-local]').isVisible().catch(() => false)) throw new Error('Local preview must be hidden when cloud account is required');
+          if (await cloudPage.evaluate(() => window.NOVIQ_RUNTIME_CONFIG?.allowLocalPreview) !== false) throw new Error('Cloud runtime config did not disable local preview');
+          if (await cloudPage.locator('[data-auth-local]').count()) throw new Error('Local preview must be omitted when cloud account is required');
           await cloudPage.locator('[data-auth-tab="signup"]').click();
           if (!(await cloudPage.locator('.identity-name').isVisible())) throw new Error('Create account name field did not open');
           await cloudPage.locator('[data-auth-tab="signin"]').click();
