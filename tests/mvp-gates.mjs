@@ -24,5 +24,5 @@ assert.ok(css.includes('.mvp-mission') && css.includes('.mvp-dialog') && css.inc
 assert.ok(css.includes('prefers-reduced-motion'), 'beta reduced-motion handling missing');
 for (const asset of ['mvp-beta.js','mvp-beta.css','about.html','privacy.html','terms.html']) assert.ok(sw.includes(`./${asset}`), `${asset} missing from offline cache`);
 assert.ok(read('privacy.html').includes('bounded and local-only in this build'), 'privacy disclosure must describe local-only telemetry accurately');
-assert.ok(read('terms.html').includes('No betting guarantee'));
+assert.ok(read('terms.html').includes('No outcome guarantee'), 'terms must state that sporting outcomes are not guaranteed');
 console.log('VELQOR MVP beta gates passed.');
