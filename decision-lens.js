@@ -8,9 +8,9 @@
   if (!matchesScreen || !list) return;
 
   const copy = {
-    ru: { title:'Decision Lens', sub:'Сначала матчи, где есть что понять', demo:'ЛОКАЛЬНЫЕ ДЕМО-СИГНАЛЫ', search:'Поиск команды или турнира', sortIQ:'По Sports IQ', sortTime:'По времени', sortRisk:'По неопределённости', live:'LIVE', upcoming:'Скоро', replay:'Replay', all:'Все', empty:'По этому запросу матчей нет.' },
-    uk: { title:'Decision Lens', sub:'Спочатку матчі, в яких є що зрозуміти', demo:'ЛОКАЛЬНІ ДЕМО-СИГНАЛИ', search:'Пошук команди або турніру', sortIQ:'За Sports IQ', sortTime:'За часом', sortRisk:'За невизначеністю', live:'LIVE', upcoming:'Скоро', replay:'Replay', all:'Усі', empty:'За цим запитом матчів немає.' },
-    en: { title:'Decision Lens', sub:'Start with matches worth understanding', demo:'LOCAL DEMO SIGNALS', search:'Search team or competition', sortIQ:'Sports IQ', sortTime:'Kickoff', sortRisk:'Uncertainty', live:'LIVE', upcoming:'Upcoming', replay:'Replay', all:'All', empty:'No matches found.' }
+    ru: { title:'Decision Lens', sub:'Сначала матчи, где есть что понять', demo:'ЛОКАЛЬНЫЕ ДЕМО-СИГНАЛЫ', search:'Поиск команды или турнира', sortIQ:'По Sports IQ', sortTime:'По времени', sortRisk:'По неопределённости', live:'LIVE', upcoming:'Скоро', replay:'Replay', all:'Все', empty:'По этому запросу матчей нет.', filters:'Фильтр по статусу', sortOptions:'Сортировка' },
+    uk: { title:'Decision Lens', sub:'Спочатку матчі, в яких є що зрозуміти', demo:'ЛОКАЛЬНІ ДЕМО-СИГНАЛИ', search:'Пошук команди або турніру', sortIQ:'За Sports IQ', sortTime:'За часом', sortRisk:'За невизначеністю', live:'LIVE', upcoming:'Скоро', replay:'Replay', all:'Усі', empty:'За цим запитом матчів немає.', filters:'Фільтр за статусом', sortOptions:'Сортування' },
+    en: { title:'Decision Lens', sub:'Start with matches worth understanding', demo:'LOCAL DEMO SIGNALS', search:'Search team or competition', sortIQ:'Sports IQ', sortTime:'Kickoff', sortRisk:'Uncertainty', live:'LIVE', upcoming:'Upcoming', replay:'Replay', all:'All', empty:'No matches found.', filters:'Filter by match status', sortOptions:'Sort matches' }
   };
 
   const escape = N.util?.escape || (value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -60,8 +60,11 @@
     panel.querySelector('.dl-demo').textContent = labels.demo;
     const input = panel.querySelector('input');
     input.placeholder = labels.search;
+    input.setAttribute('aria-label', labels.search);
     const filters = panel.querySelector('.dl-status');
     const sorts = panel.querySelector('.dl-sort');
+    filters.setAttribute('aria-label', labels.filters);
+    sorts.setAttribute('aria-label', labels.sortOptions);
     filters.innerHTML = [['all', labels.all], ['LIVE', labels.live], ['UPCOMING', labels.upcoming], ['REPLAY', labels.replay]]
       .map(([value, label]) => '<button type="button" data-dl-status="' + value + '" class="' + (status === value ? 'active' : '') + '" aria-pressed="' + (status === value) + '">' + escape(label) + '</button>').join('');
     sorts.innerHTML = [['iq', labels.sortIQ], ['time', labels.sortTime], ['risk', labels.sortRisk]]
