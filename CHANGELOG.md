@@ -1,5 +1,23 @@
 # Changelog
 
+## VELQOR 6.7 — Foundation Integrity
+
+### Added
+- explicit provenance metadata for curated demo fixtures
+- honest zero/unavailable defaults for fresh Sports IQ, calibration and personal-pattern state
+- feature-branch CI with smoke, production-budget, MVP and Chromium/WebKit interface journeys
+- 12-month product and engineering roadmap with milestone exit gates
+
+### Hardened
+- production budgets now include assets linked from the active app entry point
+- MVP test expectations align with VELQOR branding
+- backend tests fail when no tests are discovered
+
+### Boundaries
+- bundled fixtures are not live sports data
+- no real provider, server AI or cloud integration is assumed until configured and verified
+
+
 ## NOVIQ 1.4.0 — Real-Data-Ready Client
 
 ### Added
