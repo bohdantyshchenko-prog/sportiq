@@ -8,7 +8,7 @@ import OpenAI from 'openai';
 import webpush from 'web-push';
 import { z } from 'zod';
 
-const VERSION = '6.1.0';
+const VERSION = '6.7.0';
 const env = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(8080),
