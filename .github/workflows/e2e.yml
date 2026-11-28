@@ -183,6 +183,7 @@ jobs:
           await cloudPage.locator('[data-auth-tab="signup"]').click();
           if (!(await cloudPage.locator('.identity-name').isVisible())) throw new Error('Create account name field did not open');
           await cloudPage.locator('[data-auth-tab="signin"]').click();
+          await cloudPage.locator('.identity-name').waitFor({ state: 'hidden' });
           if (await cloudPage.locator('.identity-name').isVisible()) throw new Error('Sign-in mode did not hide signup name field');
           await cloudPage.locator('#identityForm [name="email"]').fill('beta@example.com');
           await cloudPage.locator('#identityForm [name="password"]').fill('correct-horse-battery');
