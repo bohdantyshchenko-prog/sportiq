@@ -58,7 +58,7 @@ jobs:
           const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
           const page = await context.newPage();
           await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-          await page.locator('#identityGate').waitFor();
+          await page.locator('.identity-gate').waitFor({ state: 'visible' });
           if (!(await page.locator('[data-auth-local]').count())) throw new Error('Local preview fallback missing when cloud auth is not configured');
           await page.locator('[data-auth-local]').click();
           await page.getByTestId('start-onboarding').click();
@@ -175,7 +175,7 @@ jobs:
           });
 
           await cloudPage.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-          await cloudPage.locator('#identityGate').waitFor();
+          await cloudPage.locator('.identity-gate').waitFor({ state: 'visible' });
           if (await cloudPage.locator('[data-auth-local]').count()) throw new Error('Local preview must be hidden when cloud account is required');
           await cloudPage.locator('[data-auth-tab="signup"]').click();
           if (!(await cloudPage.locator('.identity-name').isVisible())) throw new Error('Create account name field did not open');
