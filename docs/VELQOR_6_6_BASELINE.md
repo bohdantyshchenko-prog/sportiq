@@ -1,3 +1,5 @@
+> Historical snapshot: this was the pre-6.7 audit. The current baseline and status of completed foundation changes are documented in [VELQOR 6.7 Engineering Baseline](VELQOR_6_7_BASELINE.md).
+
 # VELQOR 6.6 — Engineering Baseline Audit
 
 **Audit date:** 2026-11-28  
