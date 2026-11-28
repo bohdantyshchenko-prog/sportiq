@@ -1,5 +1,5 @@
-const VERSION='6.1.1';
-const CACHE=`noviq-${VERSION}`;
+const VERSION='6.2.0';
+const CACHE=`velqor-${VERSION}`;
 const CORE=['./','./index.html','./styles-v52.css','./mvp-beta.css','./prelaunch-v61.css','./polyfills-v52.js','./auth-client.js','./api-client.js','./data.js','./core-v52.js','./platform-v6.js','./app-v52.js','./a11y-v52.js','./mvp-beta.js','./prelaunch-v61.js','./home-experience-polish.js','./home-experience-polish.css','./manifest.webmanifest','./icon.svg','./about.html','./privacy.html','./terms.html'];
 const NETWORK_ONLY=pathname=>pathname==='/runtime-config.js'||pathname==='/health'||pathname==='/ready'||pathname.startsWith('/v1/')||pathname.startsWith('/auth/');
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const asset of CORE){try{await cache.add(asset)}catch(error){if(['./','./index.html','./core-v52.js','./platform-v6.js','./app-v52.js','./styles-v52.css','./auth-client.js','./api-client.js','./prelaunch-v61.js','./prelaunch-v61.css','./home-experience-polish.js','./home-experience-polish.css'].includes(asset))throw error;console.warn('Optional asset failed',asset)}}await self.skipWaiting()})()));
