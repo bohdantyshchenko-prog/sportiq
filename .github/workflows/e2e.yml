@@ -100,6 +100,7 @@ jobs:
           await page.locator('#prelaunchProfileDialog [name="favoriteTeam"]').fill('Polissya');
           await page.locator('#prelaunchProfileDialog button[type="submit"]').click();
           await page.locator('#prelaunchProfileDialog').waitFor({ state: 'hidden' });
+          await page.waitForFunction(() => document.querySelector('.prelaunch-profile')?.textContent?.includes('Beta Analyst'));
           if (!(await page.locator('.prelaunch-profile').textContent()).includes('Beta Analyst')) throw new Error('Profile edit did not render');
           await page.reload({ waitUntil: 'networkidle' });
           await page.locator('[data-nav="profile"]').click();
@@ -132,6 +133,7 @@ jobs:
           await page.locator('[data-vmd-close]').click();
 
           await page.locator('[data-nav="ai"]').click();
+          if (await page.locator('[data-vx-prompt="0"]').count() !== 1) throw new Error('AI Core prompt guide must render exactly once after navigation');
           await page.locator('[data-vx-prompt="0"]').click();
           if (!(await page.locator('#aiQuestion').inputValue()).includes('Каких данных')) throw new Error('AI question starter did not populate the prompt');
           await page.locator('[data-nav="profile"]').click();
