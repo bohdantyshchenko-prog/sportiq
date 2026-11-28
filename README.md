@@ -6,7 +6,13 @@ VELQOR trains sports reasoning through one repeatable loop:
 
 **Diagnostic → AI Briefing → Match Thesis → Decision Replay → Sports IQ**
 
-## Current build
+## Development roadmap
+
+The product is being developed as a 12-month, gated programme. The sequence prioritizes data integrity and quality before Team Intelligence, Player Intelligence, verified Match Intelligence, grounded AI and commercial launch.
+
+- [12-month roadmap](docs/VELQOR_12_MONTH_ROADMAP.md)
+- [6.7 engineering baseline](docs/VELQOR_6_7_BASELINE.md)
+
 
 VELQOR 6.7 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
 
