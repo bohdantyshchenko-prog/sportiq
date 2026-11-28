@@ -1,4 +1,4 @@
-const VERSION='6.7.1';
+const VERSION='6.7.2';
 const CACHE=`velqor-${VERSION}`;
 const CORE=['./','./index.html','./styles-v52.css','./mvp-beta.css','./prelaunch-v61.css','./polyfills-v52.js','./auth-client.js','./api-client.js','./data.js','./core-v52.js','./platform-v6.js','./app-v52.js','./a11y-v52.js','./mvp-beta.js','./prelaunch-v61.js','./home-experience-polish.js','./home-experience-polish.css','./decision-lens.js','./decision-lens.css','./velqor-ten.js','./velqor-ten.css','./match-engine.js','./match-engine.css','./match-detail.js','./match-detail.css','./velqor-experience.js','./velqor-experience.css','./manifest.webmanifest','./icon.svg','./about.html','./privacy.html','./terms.html'];
 const NETWORK_ONLY=pathname=>pathname==='/runtime-config.js'||pathname==='/health'||pathname==='/ready'||pathname.startsWith('/v1/')||pathname.startsWith('/auth/');
