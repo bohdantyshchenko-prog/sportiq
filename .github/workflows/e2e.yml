@@ -1,6 +1,8 @@
-name: NOVIQ E2E
+name: VELQOR E2E
 
 on:
+  push:
+    branches: ['**']
   pull_request:
     branches: [main]
     paths-ignore:
@@ -29,7 +31,12 @@ jobs:
         run: npm audit --audit-level=high
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Start NOVIQ
+      - name: Run frontend static, product and production gates
+        run: |
+          npm run test:smoke
+          npm run test:production
+          npm run test:mvp
+      - name: Start VELQOR
         run: |
           python3 -m http.server 4173 > /tmp/noviq-server.log 2>&1 &
           for i in {1..20}; do
@@ -106,6 +113,34 @@ jobs:
           const finalReport = await page.evaluate(() => window.NOVIQ.beta.report());
           if (finalReport.beta.feedback.length !== 1) throw new Error('Feedback did not reach beta report');
           if (finalReport.beta.metrics.activeDays.length < 1 || finalReport.beta.metrics.sessions < 1) throw new Error('Retention metrics missing from beta report');
+
+          // VELQOR 6.6 experience: home, Match Center search, tactical overlay, AI prompts and Profile.
+          await page.locator('[data-nav="home"]').click();
+          await page.locator('.vx-focus').waitFor();
+          await page.locator('button[data-action="theme"]').first().click();
+          await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+          await page.locator('.vx-focus').waitFor();
+
+          await page.locator('[data-nav="matches"]').click();
+          await page.locator('#vxMatchSearch').waitFor();
+          await page.locator('#vxMatchSearch').fill('Polissya');
+          await page.waitForFunction(() => [...document.querySelectorAll('#matchList .mini-match')].filter(card => !card.hidden).length === 1);
+          if (!(await page.locator('#matchList .mini-match:not([hidden]) .vx-demo-flag').count())) throw new Error('Demo fixture label missing in Match Center');
+          await page.locator('#matchList .mini-match:not([hidden])').click();
+          await page.locator('.vmd-overlay').waitFor();
+          await page.locator('.vx-pitch-section').waitFor();
+          await page.locator('[data-vmd-close]').click();
+
+          await page.locator('[data-nav="ai"]').click();
+          await page.locator('[data-vx-prompt="0"]').click();
+          if (!(await page.locator('#aiQuestion').inputValue()).includes('Каких данных')) throw new Error('AI question starter did not populate the prompt');
+          await page.locator('[data-nav="profile"]').click();
+          await page.locator('.vx-review').waitFor();
+          await page.locator('button[data-action="language"]').click();
+          await page.waitForFunction(() => document.documentElement.lang === 'uk');
+          await page.locator('.vx-review').waitFor();
+          await page.locator('[data-nav="home"]').click();
+          await page.locator('.vx-focus').waitFor();
           await context.close();
 
           // Cloud identity contract: real auth/client code with mocked external infrastructure.
@@ -117,7 +152,7 @@ jobs:
           await cloudPage.route('**/runtime-config.js', route => route.fulfill({
             status: 200,
             contentType: 'application/javascript',
-            body: `window.NOVIQ_RUNTIME_CONFIG=Object.freeze({edition:'closed-beta',demoMode:true,requireAccount:true,allowLocalPreview:false,apiBaseUrl:'https://api.noviq.test',supabaseUrl:'https://project.supabase.co',supabaseAnonKey:'public-test-key',appUrl:'http://127.0.0.1:4173/',provider:'NOVIQ Curated Offline Dataset',requestTimeoutMs:8000});`
+            body: `window.NOVIQ_RUNTIME_CONFIG=Object.freeze({edition:'closed-beta',demoMode:true,requireAccount:true,allowLocalPreview:false,apiBaseUrl:'https://api.noviq.test',supabaseUrl:'https://project.supabase.co',supabaseAnonKey:'public-test-key',appUrl:'http://127.0.0.1:4173/',provider:'VELQOR Curated Demo Dataset',requestTimeoutMs:8000});`
           }));
 
           await cloudPage.route('https://project.supabase.co/auth/v1/**', async route => {
