@@ -122,4 +122,4 @@ assert.ok(headers.includes('Strict-Transport-Security'));
 assert.ok(privacy.includes('Cloud Account') && privacy.includes('Supabase Auth') && privacy.includes('PostgreSQL'));
 assert.ok(terms.includes('Local Preview') && terms.includes('Cloud Account'));
 
-console.log('VELQOR 6.3 ten-module structural checks passed.');
+console.log('VELQOR 6.6 multi-screen structural checks passed.');
