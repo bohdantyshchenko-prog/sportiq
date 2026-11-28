@@ -105,6 +105,8 @@ jobs:
           if (!(await page.locator('.prelaunch-profile').textContent()).includes('Beta Analyst')) throw new Error('Profile edit did not render');
           await page.reload({ waitUntil: 'networkidle' });
           if (await page.locator('#modal.open').count()) { if (await page.locator('#modal [data-action="diagnostic"][data-value="70"]').isVisible().catch(() => false)) await page.locator('#modal [data-action="diagnostic"][data-value="70"]').click(); else if (await page.locator('#modal [data-testid="start-onboarding"]').isVisible().catch(() => false)) { await page.locator('#modal [data-testid="start-onboarding"]').click(); await page.locator('#modal [data-action="diagnostic"][data-value="70"]').click(); } else await page.keyboard.press('Escape'); await page.locator('#modal').waitFor({ state: 'hidden' }); }
+          await page.keyboard.press('Escape');
+          await page.locator('#modal').waitFor({ state: 'hidden' });
           await page.locator('[data-nav="profile"]').click();
           await page.locator('.prelaunch-profile').waitFor();
           if (!(await page.locator('.prelaunch-profile').textContent()).includes('Beta Analyst')) throw new Error('Profile edit did not persist after reload');
