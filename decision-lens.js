@@ -47,7 +47,7 @@
       return score(B)-score(A);
     });
     cards.forEach(c=>c.hidden=true);
-    filtered.forEach(c=>{c.hidden=false;list.append(c)});
+    const currentOrder=[...list.querySelectorAll('.mini-match')].filter(c=>!c.hidden).map(c=>c.dataset.id);\n    const targetOrder=filtered.map(c=>c.dataset.id);\n    if(currentOrder.join('|')!==targetOrder.join('|'))filtered.forEach(c=>{c.hidden=false;list.append(c)});\n    else filtered.forEach(c=>{c.hidden=false});
     let empty=list.querySelector('.dl-empty');if(filtered.length===0){if(!empty){empty=document.createElement('div');empty.className='dl-empty';empty.textContent=t().empty;list.append(empty)}}else empty?.remove();
   }
   const panel=mount();
