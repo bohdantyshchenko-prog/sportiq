@@ -102,6 +102,7 @@ body.identity-locked { overflow: hidden; }
 .identity-tabs button.active { background: #1a2028; color: #fff; }
 .identity-panel form { display: grid; gap: 13px; }
 
+.identity-panel label[hidden] { display: none !important; }
 .identity-panel label {
   display: grid;
   gap: 7px;
