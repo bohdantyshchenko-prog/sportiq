@@ -8,7 +8,7 @@ VELQOR trains sports reasoning through one repeatable loop:
 
 ## Current build
 
-VELQOR 6.3 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
+VELQOR 6.4 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
 
 Bundled fixtures and signals are curated demonstration content. They are clearly labeled as demo data and must not be presented as live scores, current schedules or verified sports reporting. The local AI rules engine challenges evidence, confidence and alternative scenarios; it does not present predictions as facts.
 
@@ -25,7 +25,7 @@ Bundled fixtures and signals are curated demonstration content. They are clearly
 9. Sports Twin (local behavior summary)
 10. World Snapshot & Activity
 
-## Product capabilities
+## Match Intelligence\n\nMatch Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. It offers routes to AI Analysis and Match Thesis. All content remains clearly marked as demo until live providers are connected.\n\n## Product capabilities
 
 - personalized Home with favorite-team context
 - football Match Center with purpose filters
