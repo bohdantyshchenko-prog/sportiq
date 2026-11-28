@@ -108,7 +108,7 @@
       return migrate(defaults);
     },
     save({backup=true}={}){N.state.updatedAt=now();const raw=JSON.stringify(N.state);localStorage.setItem(N.config.storageKey,raw);if(backup){localStorage.setItem(N.config.backupKey,raw);N.state.dataControl.lastBackupAt=N.state.updatedAt;}return true;},
-    export(){return JSON.stringify({product:'VELQOR',version:N.config.version,schemaVersion:7,exportedAt:now(),state:N.state},null,2);},
+    export(){return JSON.stringify({product:'VELQOR',productVersion:N.platform?.release?.version||null,version:N.config.version,schemaVersion:7,exportedAt:now(),state:N.state},null,2);},
     inspect(raw){const payload=JSON.parse(raw);const state=migrate(payload.state || payload);if(!validate(state))throw new Error('INVALID_NOVIQ_BACKUP');return {state,summary:{version:payload.version || state.version,exportedAt:payload.exportedAt || null,sportsIQ:state.sportsIQ,theses:state.theses.length,replays:state.replays.length}};},
     import(raw){const {state}=this.inspect(raw);localStorage.setItem(N.config.backupKey,JSON.stringify(N.state));N.state=state;N.state.dataControl.lastImportAt=now();this.save({backup:false});return N.state;},
     reset(){localStorage.removeItem(N.config.storageKey);N.state=migrate(defaults);this.save();return N.state;}, validate
