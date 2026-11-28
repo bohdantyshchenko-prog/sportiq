@@ -26,7 +26,7 @@
       originalDecision:'Исходное решение', declaredRisk:'Заявленный риск', decisionQuality:'Качество решения', completeReplay:'Завершить Replay', replayDone:'Replay сохранён. Sports IQ пересчитан.', alreadyReplayed:'Этот Replay уже завершён.',
       aiTitle:'Проверь свою мысль', aiCopy:'Локальный анализатор использует текущий Thesis, калибровку и прошлые Replay. Он не выдаёт прогноз за факт.', askPlaceholder:'Почему моя уверенность может быть завышена?', analyze:'Анализировать', conclusion:'Вывод', alternative:'Альтернатива',
       local:'Прогресс хранится на этом устройстве.', loops:'Циклы', export:'Экспорт данных', import:'Импорт данных', health:'Состояние приложения', reset:'Сбросить прогресс',
-      healthy:'Все локальные проверки пройдены.', resetConfirm:'Удалить локальный прогресс?', resetBody:'Будут удалены Thesis, Replay, Sports IQ и настройки на этом устройстве.', cancel:'Отмена', confirm:'Удалить',
+      healthy:'Все локальные проверки пройдены.', calibrationUnavailable:'Недостаточно завершённых Replay для расчёта калибровки.', patternUnavailable:'Персональные паттерны появятся после накопления истории.', resetConfirm:'Удалить локальный прогресс?', resetBody:'Будут удалены Thesis, Replay, Sports IQ и настройки на этом устройстве.', cancel:'Отмена', confirm:'Удалить',
       invalidBackup:'Файл не является корректной резервной копией VELQOR.', restorePreview:'Проверить резервную копию', restore:'Восстановить', restored:'Данные восстановлены.',
       onboarding:'Не угадывай. Учись принимать решения.', onboardingCopy:'Короткий цикл превращает просмотр матча в тренировку спортивного мышления.', start:'Начать',
       updateReady:'Доступна новая версия VELQOR.', reload:'Обновить', close:'Закрыть', loading:'Анализирую аргументы…', error:'Не удалось выполнить действие. Повтори попытку.'
@@ -43,7 +43,7 @@
       originalDecision:'Початкове рішення', declaredRisk:'Заявлений ризик', decisionQuality:'Якість рішення', completeReplay:'Завершити Replay', replayDone:'Replay збережено. Sports IQ перераховано.', alreadyReplayed:'Цей Replay уже завершено.',
       aiTitle:'Перевір свою думку', aiCopy:'Локальний аналізатор використовує поточний Thesis, калібрування та попередні Replay. Він не видає прогноз за факт.', askPlaceholder:'Чому моя впевненість може бути завищена?', analyze:'Аналізувати', conclusion:'Висновок', alternative:'Альтернатива',
       local:'Прогрес зберігається на цьому пристрої.', loops:'Цикли', export:'Експорт даних', import:'Імпорт даних', health:'Стан застосунку', reset:'Скинути прогрес',
-      healthy:'Усі локальні перевірки пройдено.', resetConfirm:'Видалити локальний прогрес?', resetBody:'Буде видалено Thesis, Replay, Sports IQ і налаштування на цьому пристрої.', cancel:'Скасувати', confirm:'Видалити',
+      healthy:'Усі локальні перевірки пройдено.', calibrationUnavailable:'Недостатньо завершених Replay для розрахунку калібрування.', patternUnavailable:'Персональні патерни з’являться після накопичення історії.', resetConfirm:'Видалити локальний прогрес?', resetBody:'Буде видалено Thesis, Replay, Sports IQ і налаштування на цьому пристрої.', cancel:'Скасувати', confirm:'Видалити',
       invalidBackup:'Файл не є коректною резервною копією VELQOR.', restorePreview:'Перевірити резервну копію', restore:'Відновити', restored:'Дані відновлено.',
       onboarding:'Не вгадуй. Вчися приймати рішення.', onboardingCopy:'Короткий цикл перетворює перегляд матчу на тренування спортивного мислення.', start:'Почати',
       updateReady:'Доступна нова версія VELQOR.', reload:'Оновити', close:'Закрити', loading:'Аналізую аргументи…', error:'Не вдалося виконати дію. Повтори спробу.'
@@ -60,7 +60,7 @@
       originalDecision:'Original decision', declaredRisk:'Declared risk', decisionQuality:'Decision quality', completeReplay:'Complete Replay', replayDone:'Replay saved. Sports IQ recalculated.', alreadyReplayed:'This Replay is already complete.',
       aiTitle:'Challenge your thinking', aiCopy:'The local analyzer uses the current Thesis, calibration, and past Replays. It never presents a prediction as fact.', askPlaceholder:'Why might my confidence be too high?', analyze:'Analyze', conclusion:'Conclusion', alternative:'Alternative',
       local:'Progress is stored on this device.', loops:'Loops', export:'Export data', import:'Import data', health:'App health', reset:'Reset progress',
-      healthy:'All local checks passed.', resetConfirm:'Delete local progress?', resetBody:'This removes Thesis, Replay, Sports IQ, and settings from this device.', cancel:'Cancel', confirm:'Delete',
+      healthy:'All local checks passed.', calibrationUnavailable:'Not enough completed Replay records to calculate calibration.', patternUnavailable:'Personal patterns will appear after a history is collected.', resetConfirm:'Delete local progress?', resetBody:'This removes Thesis, Replay, Sports IQ, and settings from this device.', cancel:'Cancel', confirm:'Delete',
       invalidBackup:'This file is not a valid VELQOR backup.', restorePreview:'Review backup', restore:'Restore', restored:'Data restored.',
       onboarding:'Do not guess. Learn to decide.', onboardingCopy:'A short loop turns watching a match into sports-thinking practice.', start:'Start',
       updateReady:'A new VELQOR version is available.', reload:'Update', close:'Close', loading:'Analyzing evidence…', error:'The action failed. Try again.'
@@ -72,14 +72,10 @@
 
   const defaults = {
     version:N.config.version, schemaVersion:7, installId:null, createdAt:null, updatedAt:null, onboardingSeen:false,
-    language:'ru', theme:'dark', activeScreen:'home', matchFilter:'all', sportsIQ:8542,
-    diagnostic:{completed:false,answers:[],lastAt:null}, activeThesisId:null, theses:[], replays:[], completedReplayIds:[], completedLoops:12,
-    calibration:{score:72,history:[65,66,68,67,70,71,72]},
-    patterns:[
-      {id:'lineup-bias',confidence:78,summary:'Сильный состав повышает уверенность сильнее, чем подтверждают контекст и нагрузка.'},
-      {id:'transition-reader',confidence:84,summary:'Ты стабильно замечаешь риск быстрых переходов.'},
-      {id:'playoff-uncertainty',confidence:71,summary:'В матчах плей-офф калибровка ниже обычной.'}
-    ],
+    language:'ru', theme:'dark', activeScreen:'home', matchFilter:'all', sportsIQ:0,
+    diagnostic:{completed:false,answers:[],lastAt:null}, activeThesisId:null, theses:[], replays:[], completedReplayIds:[], completedLoops:0,
+    calibration:{score:null,history:[]},
+    patterns:[],
     account:{mode:'local',displayName:'Богдан Тищенко'}, diagnostics:{runtimeErrors:[],lastRunAt:null,lastResult:null}, dataControl:{lastBackupAt:null,lastImportAt:null}
   };
 
@@ -122,7 +118,7 @@
 
   N.ai = {
     async briefing(match){await new Promise(r=>setTimeout(r,80));return {facts:[`${match.home} — ${match.away} is bundled demonstration content.`, 'No external lineup feed is connected.'],signals:[...match.signals.slice(0,2).map(s=>`${s[0]}: ${s[1]}`)],unknowns:['Confirmed lineups','Late injuries','Weather and pitch'],confidence:'medium',source:'offline-curated'};},
-    async ask(question){await new Promise(r=>setTimeout(r,90));const thesis=N.state.theses.find(t=>t.id===N.state.activeThesisId);const history=N.state.replays.slice(-3);const q=cleanText(question,600);const overconfidence=thesis?.confidence>80 || /confidence|увер|впев/i.test(q);return {conclusion:overconfidence?`Your declared confidence${thesis?` is ${thesis.confidence}%`:''}. Compare it with a calibration score of ${N.state.calibration.score}% and keep unknowns visible.`:'The strongest next step is to separate observed evidence from the match story you expect.',confidence:'medium',source:'offline-rules-engine',evidence:[thesis?.reason || 'No active Thesis evidence',`Calibration ${N.state.calibration.score}%`,`${history.length} recent Replay records used`],unknowns:['No live provider data','No confirmed lineup changes'],alternative:thesis?.risk || 'The opponent changes the match through transitions or set pieces.'};}
+    async ask(question){await new Promise(r=>setTimeout(r,90));const thesis=N.state.theses.find(t=>t.id===N.state.activeThesisId);const history=N.state.replays.slice(-3);const q=cleanText(question,600);const overconfidence=thesis?.confidence>80 || /confidence|увер|впев/i.test(q);return {conclusion:overconfidence?`Your declared confidence${thesis?` is ${thesis.confidence}%`:''}. Compare it with ${N.state.calibration.score==null?'calibration not yet available':`a calibration score of ${N.state.calibration.score}%`} and keep unknowns visible.`:'The strongest next step is to separate observed evidence from the match story you expect.',confidence:'medium',source:'offline-rules-engine',evidence:[thesis?.reason || 'No active Thesis evidence',`Calibration ${N.state.calibration.score==null?'not available':`${N.state.calibration.score}%`}`,`${history.length} recent Replay records used`],unknowns:['No live provider data','No confirmed lineup changes'],alternative:thesis?.risk || 'The opponent changes the match through transitions or set pieces.'};}
   };
 
   N.health = {run(){const checks={state:validate(N.state),storage:(()=>{try{localStorage.setItem('noviq-health','1');localStorage.removeItem('noviq-health');return true;}catch{return false;}})(),matches:Array.isArray(N.matches)&&N.matches.length>0,history:Array.isArray(N.state.theses)&&Array.isArray(N.state.replays),serviceWorker:'serviceWorker' in navigator};const result={ok:Object.values(checks).every(Boolean),checks,version:N.config.version,checkedAt:now()};N.state.diagnostics.lastRunAt=result.checkedAt;N.state.diagnostics.lastResult=result;return result;}};
