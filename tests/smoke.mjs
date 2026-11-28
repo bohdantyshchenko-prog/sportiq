@@ -57,6 +57,7 @@ assert.ok(read('home-experience-polish.js').includes('DEMO CONTENT · NOT LIVE D
 assert.ok(read('decision-lens.js').includes('cards.filter(card => !card.hidden)') && read('decision-lens.js').includes('currentOrder.join'), 'Decision Lens reordering guard missing');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
+assert.ok(core.includes("product:'VELQOR'") && core.includes('productVersion:N.platform?.release?.version'), 'VELQOR backup product version missing');
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
 assert.ok(platform.includes("version:'6.2.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
 assert.ok(app.includes('data-testid="save-thesis"') && app.includes('data-testid="replay"'));
