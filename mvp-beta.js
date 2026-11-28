@@ -7,9 +7,9 @@
   const REPORT_VERSION = 1;
 
   const copy = {
-    ru: { beta:'Закрытая beta', mission:'Цель на сегодня', missionText:'Заверши один полный цикл Briefing → Thesis → Replay.', missionDone:'Сегодняшний intelligence-цикл завершён.', briefingStep:'Briefing', thesisStep:'Thesis', replayStep:'Replay', feedback:'Оставить отзыв', exportReport:'Экспорт beta-отчёта', about:'О NOVIQ', privacy:'Конфиденциальность', terms:'Условия', title:'Помоги улучшить NOVIQ', value:'Насколько понятна ценность приложения?', return:'Открыл бы ты NOVIQ завтра?', problem:'Что было непонятно или раздражало?', send:'Сохранить отзыв', thanks:'Отзыв сохранён на этом устройстве.', close:'Закрыть', yes:'Да', maybe:'Возможно', no:'Нет', sessions:'Сессии', activeDays:'Активные дни', feedbackCount:'Отзывы', localOnly:'Данные beta остаются на устройстве до ручного экспорта.' },
-    uk: { beta:'Закрита beta', mission:'Ціль на сьогодні', missionText:'Заверши один повний цикл Briefing → Thesis → Replay.', missionDone:'Сьогоднішній intelligence-цикл завершено.', briefingStep:'Briefing', thesisStep:'Thesis', replayStep:'Replay', feedback:'Залишити відгук', exportReport:'Експорт beta-звіту', about:'Про NOVIQ', privacy:'Конфіденційність', terms:'Умови', title:'Допоможи покращити NOVIQ', value:'Наскільки зрозуміла цінність застосунку?', return:'Чи відкрив би ти NOVIQ завтра?', problem:'Що було незрозумілим або дратувало?', send:'Зберегти відгук', thanks:'Відгук збережено на цьому пристрої.', close:'Закрити', yes:'Так', maybe:'Можливо', no:'Ні', sessions:'Сесії', activeDays:'Активні дні', feedbackCount:'Відгуки', localOnly:'Beta-дані залишаються на пристрої до ручного експорту.' },
-    en: { beta:'Closed beta', mission:"Today's goal", missionText:'Complete one full Briefing → Thesis → Replay loop.', missionDone:"Today's intelligence loop is complete.", briefingStep:'Briefing', thesisStep:'Thesis', replayStep:'Replay', feedback:'Leave feedback', exportReport:'Export beta report', about:'About NOVIQ', privacy:'Privacy', terms:'Terms', title:'Help improve NOVIQ', value:'How clear is the product value?', return:'Would you open NOVIQ tomorrow?', problem:'What felt unclear or frustrating?', send:'Save feedback', thanks:'Feedback saved on this device.', close:'Close', yes:'Yes', maybe:'Maybe', no:'No', sessions:'Sessions', activeDays:'Active days', feedbackCount:'Feedback', localOnly:'Beta data stays on this device until you export it manually.' }
+    ru: { beta:'Закрытая beta', mission:'Цель на сегодня', missionText:'Заверши один полный цикл Briefing → Thesis → Replay.', missionDone:'Сегодняшний intelligence-цикл завершён.', briefingStep:'Briefing', thesisStep:'Thesis', replayStep:'Replay', feedback:'Оставить отзыв', exportReport:'Экспорт beta-отчёта', about:'О VELQOR', privacy:'Конфиденциальность', terms:'Условия', title:'Помоги улучшить VELQOR', value:'Насколько понятна ценность приложения?', return:'Открыл бы ты NOVIQ завтра?', problem:'Что было непонятно или раздражало?', send:'Сохранить отзыв', thanks:'Отзыв сохранён на этом устройстве.', close:'Закрыть', yes:'Да', maybe:'Возможно', no:'Нет', sessions:'Сессии', activeDays:'Активные дни', feedbackCount:'Отзывы', localOnly:'Данные beta остаются на устройстве до ручного экспорта.' },
+    uk: { beta:'Закрита beta', mission:'Ціль на сьогодні', missionText:'Заверши один повний цикл Briefing → Thesis → Replay.', missionDone:'Сьогоднішній intelligence-цикл завершено.', briefingStep:'Briefing', thesisStep:'Thesis', replayStep:'Replay', feedback:'Залишити відгук', exportReport:'Експорт beta-звіту', about:'Про VELQOR', privacy:'Конфіденційність', terms:'Умови', title:'Допоможи покращити VELQOR', value:'Наскільки зрозуміла цінність застосунку?', return:'Чи відкрив би ти NOVIQ завтра?', problem:'Що було незрозумілим або дратувало?', send:'Зберегти відгук', thanks:'Відгук збережено на цьому пристрої.', close:'Закрити', yes:'Так', maybe:'Можливо', no:'Ні', sessions:'Сесії', activeDays:'Активні дні', feedbackCount:'Відгуки', localOnly:'Beta-дані залишаються на пристрої до ручного експорту.' },
+    en: { beta:'Closed beta', mission:"Today's goal", missionText:'Complete one full Briefing → Thesis → Replay loop.', missionDone:"Today's intelligence loop is complete.", briefingStep:'Briefing', thesisStep:'Thesis', replayStep:'Replay', feedback:'Leave feedback', exportReport:'Export beta report', about:'About VELQOR', privacy:'Privacy', terms:'Terms', title:'Help improve VELQOR', value:'How clear is the product value?', return:'Would you open NOVIQ tomorrow?', problem:'What felt unclear or frustrating?', send:'Save feedback', thanks:'Feedback saved on this device.', close:'Close', yes:'Yes', maybe:'Maybe', no:'No', sessions:'Sessions', activeDays:'Active days', feedbackCount:'Feedback', localOnly:'Beta data stays on this device until you export it manually.' }
   };
 
   const lang = () => N.state?.language || 'ru';
@@ -90,13 +90,13 @@
     for(const [label,href] of [[t('about'),'about.html'],[t('privacy'),'privacy.html'],[t('terms'),'terms.html']]){ const a=document.createElement('a'); a.className='mvp-setting-link'; a.href=href; a.textContent=label; a.target='_blank'; a.rel='noopener'; settings.append(a); }
   }
 
-  function syncBrand(){ const version=document.querySelector('.brand span'); if(version)version.textContent='6 MVP'; }
+  function syncBrand(){ const version=document.querySelector('.brand span'); if(version)version.textContent='SPORT, UNDERSTOOD.'; }
 
   function buildReport() {
     reconcileHistory();
     const platform=N.platform?.snapshot?.()||null; const state=N.state||{};
     return {
-      reportVersion:REPORT_VERSION, generatedAt:now(), release:N.platform?.release||{version:'6.0.0'},
+      reportVersion:REPORT_VERSION, generatedAt:now(), release:N.platform?.release||{version:'6.2.0'},
       beta:{ metrics:{...metrics,activeDays:[...metrics.activeDays],briefingDays:[...metrics.briefingDays],thesisDays:[...metrics.thesisDays],replayDays:[...metrics.replayDays]}, feedback:feedbackRows() },
       product:{ sportsIQ:state.sportsIQ??null, completedLoops:state.completedLoops??null, theses:Array.isArray(state.theses)?state.theses.length:0, replays:Array.isArray(state.replays)?state.replays.length:0, language:state.language||null, theme:state.theme||null },
       diagnostics:platform?{eventCount:platform.events?.length||0,errorCount:platform.errors?.length||0,errors:platform.errors||[]}:null
@@ -104,7 +104,7 @@
   }
 
   function downloadJson(filename,value){ const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),600); }
-  function exportBetaReport(){ downloadJson(`noviq-beta-report-${today()}.json`,buildReport()); N.platform?.track?.('beta_report_exported',{feedback:feedbackRows().length,activeDays:metrics.activeDays.length}); }
+  function exportBetaReport(){ downloadJson(`velqor-beta-report-${today()}.json`,buildReport()); N.platform?.track?.('beta_report_exported',{feedback:feedbackRows().length,activeDays:metrics.activeDays.length}); }
 
   function openFeedback() {
     let dialog=document.getElementById('mvpFeedbackDialog');
