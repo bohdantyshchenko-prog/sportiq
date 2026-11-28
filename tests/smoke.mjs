@@ -35,9 +35,10 @@ assert.deepEqual(scripts, [
   'mvp-beta.js',
   'prelaunch-v61.js',
   'home-experience-polish.js',
-  'decision-lens.js'
+  'decision-lens.js',
+  'velqor-ten.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css']);
 assert.ok(index.includes('<title>VELQOR') && manifest.name.startsWith('VELQOR'), 'VELQOR brand metadata mismatch');
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -55,6 +56,9 @@ assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-e
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
 assert.ok(read('home-experience-polish.js').includes('DEMO CONTENT · NOT LIVE DATA'), 'demo data disclosure missing');
 assert.ok(read('decision-lens.js').includes('cards.filter(card => !card.hidden)') && read('decision-lens.js').includes('currentOrder.join'), 'Decision Lens reordering guard missing');
+assert.ok(read('velqor-ten.js').includes('10 PRODUCT MODULES') && read('velqor-ten.js').includes('Sports Twin'), 'VELQOR ten-module layer missing');
+assert.ok(read('velqor-ten.js').includes('World Snapshot & Activity'), 'Snapshot/activity module missing');
+assert.ok(sw.includes("const VERSION='6.3.0'"), 'service worker release mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 assert.ok(core.includes("product:'VELQOR'") && core.includes('productVersion:N.platform?.release?.version'), 'VELQOR backup product version missing');
