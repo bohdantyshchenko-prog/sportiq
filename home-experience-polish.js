@@ -175,6 +175,10 @@
 
   render();
 
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-nav="home"]')) window.setTimeout(render, 0);
+  });
+
   const observer = new MutationObserver(() => {
     const currentLanguage = document.documentElement.lang || 'ru';
     const currentTheme = document.documentElement.dataset.theme || 'dark';
