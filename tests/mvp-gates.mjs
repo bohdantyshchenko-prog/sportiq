@@ -12,7 +12,7 @@ for (const file of ['about.html','privacy.html','terms.html','mvp-beta.js','mvp-
 new vm.Script(beta,{filename:'mvp-beta.js'});
 
 assert.ok(index.includes('mvp-beta.css') && index.includes('mvp-beta.js'));
-assert.ok(index.includes('NOVIQ 6 MVP'));
+assert.ok(index.includes('<title>VELQOR — SPORT, UNDERSTOOD.</title>'), 'current VELQOR brand metadata missing');
 assert.ok(beta.includes('noviq-mvp-feedback') && beta.includes('beta_feedback_saved'));
 assert.ok(beta.includes('noviq-mvp-metrics') && beta.includes('activeDays'), 'beta retention metrics missing');
 assert.ok(beta.includes('briefingDays') && beta.includes('thesisDays') && beta.includes('replayDays'), 'decision-loop daily measurement missing');
@@ -25,4 +25,4 @@ assert.ok(css.includes('prefers-reduced-motion'), 'beta reduced-motion handling 
 for (const asset of ['mvp-beta.js','mvp-beta.css','about.html','privacy.html','terms.html']) assert.ok(sw.includes(`./${asset}`), `${asset} missing from offline cache`);
 assert.ok(read('privacy.html').includes('does not send telemetry'));
 assert.ok(read('terms.html').includes('No betting guarantee'));
-console.log('NOVIQ MVP beta gates passed.');
+console.log('VELQOR MVP beta gates passed.');
