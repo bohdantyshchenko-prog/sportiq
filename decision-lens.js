@@ -114,7 +114,7 @@
       if (!empty) {
         empty = document.createElement('div');
         empty.className = 'dl-empty';
-        empty.textContent = t().empty;
+        if (empty.textContent !== t().empty) empty.textContent = t().empty;
         list.append(empty);
       } else {
         empty.textContent = t().empty;
