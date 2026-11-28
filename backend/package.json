@@ -1,6 +1,6 @@
 {
-  "name": "noviq-backend",
-  "version": "6.1.0",
+  "name": "velqor-backend",
+  "version": "6.7.0",
   "private": true,
   "type": "module",
   "engines": {
