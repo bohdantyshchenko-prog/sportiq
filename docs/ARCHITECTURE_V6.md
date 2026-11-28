@@ -1,4 +1,4 @@
-# VELQOR Architecture — 6.6 Baseline
+# VELQOR Architecture — 6.7 Baseline
 
 VELQOR is a football-first sports intelligence product. The current codebase preserves legacy NOVIQ runtime identifiers and storage keys for backward compatibility; those identifiers are not user-facing brand names.
 
@@ -56,4 +56,4 @@ Every feature milestone must pass:
 - backend contract tests and migration validation where backend/schema changes are made;
 - responsive, accessibility, offline and failure-state checks.
 
-See [VELQOR 12-Month Roadmap](VELQOR_12_MONTH_ROADMAP.md) and [6.6 Baseline Audit](VELQOR_6_6_BASELINE.md).
+See [VELQOR 12-Month Roadmap](VELQOR_12_MONTH_ROADMAP.md) and [6.7 Baseline Audit](VELQOR_6_7_BASELINE.md).
