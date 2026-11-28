@@ -59,7 +59,7 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
-assert.ok(sw.includes("const VERSION='6.7.5'"), 'service-worker version mismatch');
+assert.ok(sw.includes("const VERSION='6.7.6'"), 'service-worker version mismatch');
 assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-experience-polish.css'"), 'home experience assets missing from offline cache');
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
 assert.ok(index.includes('match-detail.js') && index.includes('match-detail.css') && index.includes('match-engine.js') && index.includes('match-engine.css'), 'Match Intelligence assets are not loaded');
@@ -76,7 +76,7 @@ assert.ok(read('home-experience-polish.js').includes('DEMO CONTENT · NOT LIVE D
 assert.ok(read('decision-lens.js').includes('cards.filter(card => !card.hidden)') && read('decision-lens.js').includes('currentOrder.join'), 'Decision Lens reordering guard missing');
 assert.ok(read('velqor-ten.js').includes('10 PRODUCT MODULES') && read('velqor-ten.js').includes('Sports Twin'), 'VELQOR ten-module layer missing');
 assert.ok(read('velqor-ten.js').includes('World Snapshot & Activity'), 'Snapshot/activity module missing');
-assert.ok(sw.includes("const VERSION='6.7.5'"), 'service worker release mismatch');
+assert.ok(sw.includes("const VERSION='6.7.6'"), 'service worker release mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 assert.ok(core.includes('sportsIQ:0') && core.includes('completedLoops:0'), 'fresh install must not show fabricated progress');
