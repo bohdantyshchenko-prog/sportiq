@@ -7,6 +7,6 @@ window.NOVIQ_RUNTIME_CONFIG = Object.freeze({
   supabaseUrl: '',
   supabaseAnonKey: '',
   appUrl: '',
-  provider: 'NOVIQ Curated Offline Dataset',
+  provider: 'VELQOR Curated Offline Dataset',
   requestTimeoutMs: 8000
 });
