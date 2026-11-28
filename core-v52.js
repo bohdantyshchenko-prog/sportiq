@@ -76,7 +76,7 @@
     diagnostic:{completed:false,answers:[],lastAt:null}, activeThesisId:null, theses:[], replays:[], completedReplayIds:[], completedLoops:0,
     calibration:{score:null,history:[]},
     patterns:[],
-    account:{mode:'local',displayName:'Богдан Тищенко'}, diagnostics:{runtimeErrors:[],lastRunAt:null,lastResult:null}, dataControl:{lastBackupAt:null,lastImportAt:null}
+    account:{mode:'local',displayName:'VELQOR Member'}, diagnostics:{runtimeErrors:[],lastRunAt:null,lastResult:null}, dataControl:{lastBackupAt:null,lastImportAt:null}
   };
 
   function migrate(saved = {}) {
