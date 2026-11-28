@@ -15,6 +15,8 @@ const api = read('api-client.js');
 const prelaunch = read('prelaunch-v61.js');
 const matchDetail = read('match-detail.js');
 const matchEngine = read('match-engine.js');
+const experience = read('velqor-experience.js');
+const experienceCss = read('velqor-experience.css');
 const prelaunchCss = read('prelaunch-v61.css');
 const headers = read('_headers');
 const privacy = read('privacy.html');
@@ -40,9 +42,10 @@ assert.deepEqual(scripts, [
   'decision-lens.js',
   'velqor-ten.js',
   'match-engine.js',
-  'match-detail.js'
+  'match-detail.js',
+  'velqor-experience.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css']);
 assert.ok(index.includes('<title>VELQOR') && manifest.name.startsWith('VELQOR'), 'VELQOR brand metadata mismatch');
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -55,7 +58,7 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
-assert.ok(sw.includes("const VERSION='6.5.0'"), 'service-worker version mismatch');
+assert.ok(sw.includes("const VERSION='6.6.0'"), 'service-worker version mismatch');
 assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-experience-polish.css'"), 'home experience assets missing from offline cache');
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
 assert.ok(index.includes('match-detail.js') && index.includes('match-detail.css') && index.includes('match-engine.js') && index.includes('match-engine.css'), 'Match Intelligence assets are not loaded');
@@ -64,16 +67,20 @@ assert.ok(matchDetail.includes('t.factors') && matchDetail.includes('t.scenarios
 assert.ok(sw.includes('./match-engine.js') && sw.includes('./match-engine.css'), 'Match Intelligence engine assets missing from offline cache');
 assert.ok(matchDetail.includes('TACTICAL HYPOTHESES') && matchDetail.includes('data-vmd-thesis'), 'Match Intelligence detail overlay missing');
 assert.ok(sw.includes('./match-detail.js') && sw.includes('./match-detail.css'), 'Match Intelligence assets missing from offline cache');
+assert.ok(experience.includes('data-vx-prompt') && experience.includes('vx-pitch-section') && experience.includes('vxMatchSearch'), 'multi-screen experience controls missing');
+assert.ok(experienceCss.includes('.vx-focus') && experienceCss.includes('.vx-pitch') && experienceCss.includes('.vx-metric-grid'), 'multi-screen experience styles missing');
+assert.ok(index.includes('velqor-experience.js') && index.includes('velqor-experience.css'), 'multi-screen experience assets are not loaded');
+assert.ok(sw.includes('./velqor-experience.js') && sw.includes('./velqor-experience.css'), 'multi-screen experience assets missing from offline cache');
 assert.ok(read('home-experience-polish.js').includes('DEMO CONTENT · NOT LIVE DATA'), 'demo data disclosure missing');
 assert.ok(read('decision-lens.js').includes('cards.filter(card => !card.hidden)') && read('decision-lens.js').includes('currentOrder.join'), 'Decision Lens reordering guard missing');
 assert.ok(read('velqor-ten.js').includes('10 PRODUCT MODULES') && read('velqor-ten.js').includes('Sports Twin'), 'VELQOR ten-module layer missing');
 assert.ok(read('velqor-ten.js').includes('World Snapshot & Activity'), 'Snapshot/activity module missing');
-assert.ok(sw.includes("const VERSION='6.5.0'"), 'service worker release mismatch');
+assert.ok(sw.includes("const VERSION='6.6.0'"), 'service worker release mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 assert.ok(core.includes("product:'VELQOR'") && core.includes('productVersion:N.platform?.release?.version'), 'VELQOR backup product version missing');
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
-assert.ok(platform.includes("version:'6.3.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
+assert.ok(platform.includes("version:'6.6.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
 assert.ok(app.includes('data-testid="save-thesis"') && app.includes('data-testid="replay"'));
 assert.ok(!app.includes('alert(') && !app.includes('confirm('));
 assert.ok(a11y.includes("child.setAttribute('inert'"));
