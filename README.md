@@ -8,7 +8,7 @@ VELQOR trains sports reasoning through one repeatable loop:
 
 ## Current build
 
-VELQOR 6.5 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
+VELQOR 6.6 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
 
 Bundled fixtures and signals are curated demonstration content. They are clearly labeled as demo data and must not be presented as live scores, current schedules or verified sports reporting. The local AI rules engine challenges evidence, confidence and alternative scenarios; it does not present predictions as facts.
 
@@ -25,7 +25,17 @@ Bundled fixtures and signals are curated demonstration content. They are clearly
 9. Sports Twin (local behavior summary)
 10. World Snapshot & Activity
 
-## Match Intelligence\n\nMatch Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.\n\n## Product capabilities
+## Match Intelligence\n\nMatch Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
+
+## Multi-screen experience layer (6.6)
+
+- Home: a next-action focus card tied to the local Diagnostic → Briefing → Thesis → Replay loop.
+- Match Center: local fixture search and explicit demo-entry labels, including records whose demo status says LIVE.
+- AI Core: reusable question starters and an answer-quality protocol that requires source, timestamp, uncertainty and alternatives.
+- Match Intelligence: a conceptual three-zone tactical board, explicitly not a depiction of actual player positions or match events.
+- Profile: local-only progress counters for loops, theses, replays and calibration.
+
+The added layer is presentation and local interaction only. It does not add a sports-data provider, AI backend, live feed or predictive probabilities.\n\n## Product capabilities
 
 - personalized Home with favorite-team context
 - football Match Center with purpose filters
@@ -48,8 +58,8 @@ The active browser entry point is index.html. It loads:
 - runtime-config.js, auth-client.js, api-client.js
 - data.js, core-v52.js, platform-v6.js
 - app-v52.js, a11y-v52.js, mvp-beta.js
-- prelaunch-v61.js, home-experience-polish.js, decision-lens.js
-- styles-v52.css, mvp-beta.css, prelaunch-v61.css, home-experience-polish.css, decision-lens.css
+- prelaunch-v61.js, home-experience-polish.js, decision-lens.js, velqor-ten.js, match-engine.js, match-detail.js, velqor-experience.js
+- styles-v52.css, mvp-beta.css, prelaunch-v61.css, home-experience-polish.css, decision-lens.css, velqor-ten.css, match-engine.css, match-detail.css, velqor-experience.css
 
 The NOVIQ JavaScript namespace and noviq-* local-storage keys remain as internal compatibility identifiers so existing local progress and saved backups are not discarded during the VELQOR brand migration. User-facing product branding is VELQOR.
 
