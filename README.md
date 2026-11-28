@@ -25,7 +25,9 @@ Bundled fixtures and signals are curated demonstration content. They are clearly
 9. Sports Twin (local behavior summary)
 10. World Snapshot & Activity
 
-## Match Intelligence\n\nMatch Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
+## Match Intelligence
+
+Match Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
 
 ## Multi-screen experience layer (6.6)
 
