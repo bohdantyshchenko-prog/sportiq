@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const read = file => fs.readFileSync(file, 'utf8');
 const index = read('index.html');
 const scripts = [...index.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
-const stylesheets = [...index.matchAll(/<link[^>]+href="([^"]+\\.css)"/g)].map(match => match[1]);
+const stylesheets = [...index.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map(match => match[1]);
 const htmlPages = ['index.html', 'about.html', 'privacy.html', 'terms.html'];
 const walk = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const full = path.join(directory, entry.name);
