@@ -59,7 +59,7 @@ assert.ok(sw.includes("const VERSION='6.5.0'"), 'service-worker version mismatch
 assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-experience-polish.css'"), 'home experience assets missing from offline cache');
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
 assert.ok(index.includes('match-detail.js') && index.includes('match-detail.css') && index.includes('match-engine.js') && index.includes('match-engine.css'), 'Match Intelligence assets are not loaded');
-assert.ok(matchEngine.includes('N.matchIntelligence={weights:W,evaluate:get}') && matchEngine.includes('No forecast, odds or win probabilities')===false, 'Match Intelligence engine contract missing');
+assert.ok(matchEngine.includes('N.matchIntelligence={weights:W,evaluate:get}') && matchEngine.includes('No forecast, odds or win probabilities are calculated'), 'Match Intelligence engine contract missing');
 assert.ok(matchDetail.includes('t.factors') && matchDetail.includes('t.scenarios') && matchDetail.includes('t.missingList'), 'Match Intelligence factor/scenario UI missing');
 assert.ok(sw.includes('./match-engine.js') && sw.includes('./match-engine.css'), 'Match Intelligence engine assets missing from offline cache');
 assert.ok(matchDetail.includes('TACTICAL HYPOTHESES') && matchDetail.includes('data-vmd-thesis'), 'Match Intelligence detail overlay missing');
