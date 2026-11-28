@@ -33,9 +33,10 @@ assert.deepEqual(scripts, [
   'app-v52.js',
   'a11y-v52.js',
   'mvp-beta.js',
-  'prelaunch-v61.js'
+  'prelaunch-v61.js',
+  'home-experience-polish.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css']);
 assert.ok(index.includes('NOVIQ 6.1') && manifest.name.includes('6.1'));
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -48,7 +49,10 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
-assert.ok(sw.includes("const VERSION='6.1.0'"), 'service-worker version mismatch');
+assert.ok(sw.includes("const VERSION='6.1.1'"), 'service-worker version mismatch');
+assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-experience-polish.css'"), 'home experience assets missing from offline cache');
+assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
+assert.ok(read('home-experience-polish.js').includes('DEMO CONTENT · NOT LIVE DATA'), 'demo data disclosure missing');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
