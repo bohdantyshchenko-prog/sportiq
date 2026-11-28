@@ -440,7 +440,7 @@ app.post('/v1/replays', async request => {
     thesisId: z.string().uuid(),
     reflection: z.string().min(1).max(1000),
     score: z.number().int().min(0).max(100),
-    evidence: z.record(z.unknown()).default({})
+    evidence: z.record(z.string(), z.unknown()).default({})
   }).parse(request.body);
   const thesis = await prisma.thesis.findFirst({
     where: { id: input.thesisId, profileId: request.user.id }
