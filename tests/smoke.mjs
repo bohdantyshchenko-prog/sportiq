@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const read = path => fs.readFileSync(path, 'utf8');
 const index = read('index.html');
 const core = read('core-v52.js');
+const data = read('data.js');
 const platform = read('platform-v6.js');
 const app = read('app-v52.js');
 const a11y = read('a11y-v52.js');
@@ -78,6 +79,10 @@ assert.ok(read('velqor-ten.js').includes('World Snapshot & Activity'), 'Snapshot
 assert.ok(sw.includes("const VERSION='6.6.0'"), 'service worker release mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
+assert.ok(core.includes('sportsIQ:0') && core.includes('completedLoops:0'), 'fresh install must not show fabricated progress');
+assert.ok(core.includes('calibration:{score:null,history:[]}') && core.includes('patterns:[]'), 'fresh install calibration and patterns must be unearned');
+assert.ok(data.includes("mode:'curated-demo'") && data.includes('liveFeedConnected:false') && data.includes('matchesAreFixtures:true'), 'demo data provenance must be explicit');
+assert.ok(app.includes("calibrationUnavailable") && app.includes("patternUnavailable"), 'empty-state analytics copy missing');
 assert.ok(core.includes("product:'VELQOR'") && core.includes('productVersion:N.platform?.release?.version'), 'VELQOR backup product version missing');
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
 assert.ok(platform.includes("version:'6.6.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
