@@ -131,7 +131,7 @@ const syncReplaySchema = z.object({
   thesisClientId: z.string().min(1).max(160),
   reflection: z.string().min(1).max(1000),
   delta: z.number().int().min(0).max(100),
-  evidence: z.record(z.unknown()).default({}),
+  evidence: z.record(z.string(), z.unknown()).default({}),
   createdAt: z.string().datetime().optional()
 }).strict();
 
@@ -539,7 +539,7 @@ app.post('/v1/ai/ask', { config: { rateLimit: { max: 12, timeWindow: '1 minute' 
   if (!openai) throw notConfigured('AI_NOT_CONFIGURED');
   const input = z.object({
     question: z.string().min(3).max(1000),
-    context: z.record(z.unknown()).default({})
+    context: z.record(z.string(), z.unknown()).default({})
   }).parse(request.body);
   const response = await openai.responses.create({
     model: env.OPENAI_MODEL,
