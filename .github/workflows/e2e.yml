@@ -62,7 +62,6 @@ jobs:
           if (!(await page.locator('[data-auth-local]').count())) throw new Error('Local preview fallback missing when cloud auth is not configured');
           await page.locator('[data-auth-local]').click();
           await page.getByTestId('start-onboarding').click();
-          await page.locator('#modal').waitFor({ state: 'hidden' });
           await page.locator('[data-action="diagnostic"][data-value="70"]').click();
           await page.locator('#modal').waitFor({ state: 'hidden' });
           await page.reload({ waitUntil: 'networkidle' });
