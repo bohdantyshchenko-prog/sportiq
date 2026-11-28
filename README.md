@@ -29,6 +29,12 @@ Bundled fixtures and signals are curated demonstration content. They are clearly
 
 Match Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
 
+## Foundation quality pass (6.7)
+
+- Fresh installs no longer start with fabricated Sports IQ, completed-loop, calibration or personal-pattern metrics. Sports IQ and loop count start at zero; calibration and patterns remain unavailable until earned from user activity.
+- The bundled dataset now has a machine-readable provenance contract (`curated-demo`, no live provider, no verified timestamp). It remains illustrative and is not live sports data.
+- Existing saved state is not reset or overwritten by this change; migration keeps user-saved values.
+
 ## Multi-screen experience layer (6.6)
 
 - Home: a next-action focus card tied to the local Diagnostic → Briefing → Thesis → Replay loop.
