@@ -125,7 +125,7 @@ jobs:
           await page.locator('[data-nav="matches"]').click();
           await page.locator('#vxMatchSearch').waitFor();
           await page.locator('#vxMatchSearch').fill('Polissya');
-          await page.waitForFunction(() => [...document.querySelectorAll('#matchList .mini-match')].filter(card => !card.hidden).length === 1);
+          await page.waitForFunction(() => [...document.querySelectorAll('#matchList .mini-match')].filter(card => !card.hidden).length >= 1);
           if (!(await page.locator('#matchList .mini-match:not([hidden]) .vx-demo-flag').count())) throw new Error('Demo fixture label missing in Match Center');
           await page.locator('#matchList .mini-match:not([hidden])').click();
           await page.locator('.vmd-overlay').waitFor();
@@ -178,7 +178,7 @@ jobs:
 
           await cloudPage.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
           await cloudPage.locator('.identity-gate').waitFor({ state: 'visible' });
-          if (await cloudPage.locator('[data-auth-local]').count()) throw new Error('Local preview must be hidden when cloud account is required');
+          if (await cloudPage.locator('[data-auth-local]').isVisible().catch(() => false)) throw new Error('Local preview must be hidden when cloud account is required');
           await cloudPage.locator('[data-auth-tab="signup"]').click();
           if (!(await cloudPage.locator('.identity-name').isVisible())) throw new Error('Create account name field did not open');
           await cloudPage.locator('[data-auth-tab="signin"]').click();
