@@ -35,8 +35,8 @@ The active browser entry point is index.html. It loads:
 - runtime-config.js, auth-client.js, api-client.js
 - data.js, core-v52.js, platform-v6.js
 - app-v52.js, a11y-v52.js, mvp-beta.js
-- prelaunch-v61.js, home-experience-polish.js
-- styles-v52.css, mvp-beta.css, prelaunch-v61.css, home-experience-polish.css
+- prelaunch-v61.js, home-experience-polish.js, decision-lens.js
+- styles-v52.css, mvp-beta.css, prelaunch-v61.css, home-experience-polish.css, decision-lens.css
 
 The NOVIQ JavaScript namespace and noviq-* local-storage keys remain as internal compatibility identifiers so existing local progress and saved backups are not discarded during the VELQOR brand migration. User-facing product branding is VELQOR.
 
