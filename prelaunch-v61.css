@@ -53,7 +53,7 @@ body.identity-locked { overflow: hidden; }
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: #b9ff66;
+  background: #c7ef55;
   color: #0a0c0f;
   font-size: 1.16rem;
   font-weight: 950;
@@ -63,7 +63,7 @@ body.identity-locked { overflow: hidden; }
 .identity-brand div { display: grid; }
 .identity-brand b { font-size: .95rem; letter-spacing: .16em; }
 .identity-brand small { margin-top: 3px; color: #8d96a3; font-size: .6rem; letter-spacing: .12em; }
-.identity-kicker { color: #b9ff66; font-size: .66rem; font-weight: 900; letter-spacing: .14em; }
+.identity-kicker { color: #c7ef55; font-size: .66rem; font-weight: 900; letter-spacing: .14em; }
 
 .identity-copy h1 {
   max-width: 10ch;
@@ -123,7 +123,7 @@ body.identity-locked { overflow: hidden; }
 }
 
 .identity-panel input:focus {
-  border-color: #b9ff66;
+  border-color: #c7ef55;
   box-shadow: 0 0 0 3px rgba(185, 255, 102, .12);
 }
 
@@ -137,7 +137,7 @@ body.identity-locked { overflow: hidden; }
 .identity-primary {
   border: 0;
   border-radius: 14px;
-  background: #b9ff66;
+  background: #c7ef55;
   color: #090b0d;
   padding: 14px 16px;
   font-weight: 900;
@@ -196,14 +196,14 @@ body.identity-locked { overflow: hidden; }
 }
 
 .identity-trust a { color: #838d9a; text-decoration: none; }
-.identity-trust a:hover { color: #b9ff66; }
+.identity-trust a:hover { color: #c7ef55; }
 
 .identity-panel button:focus-visible,
 .identity-trust a:focus-visible,
 .profile-actions button:focus-visible,
 .prelaunch-dialog button:focus-visible,
 .prelaunch-dialog input:focus-visible {
-  outline: 2px solid #b9ff66;
+  outline: 2px solid #c7ef55;
   outline-offset: 3px;
 }
 
