@@ -49,7 +49,9 @@ Match Center cards open a responsive detail overlay with tactical-profile hypoth
 - Match Intelligence: a conceptual three-zone tactical board, explicitly not a depiction of actual player positions or match events.
 - Profile: local-only progress counters for loops, theses, replays and calibration.
 
-The added layer is presentation and local interaction only. It does not add a sports-data provider, AI backend, live feed or predictive probabilities.\n\n## Product capabilities
+The added layer is presentation and local interaction only. It does not add a sports-data provider, AI backend, live feed or predictive probabilities.
+
+## Product capabilities
 
 - personalized Home with favorite-team context
 - football Match Center with purpose filters
