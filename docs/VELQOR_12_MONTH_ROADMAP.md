@@ -1,6 +1,6 @@
 # VELQOR — 12-Month Product & Engineering Roadmap
 
-**Planning horizon:** 12 months from approval of the 6.6 foundation  
+**Planning horizon:** 12 months from approval of the 6.7 foundation  
 **Product:** VELQOR — SPORT, UNDERSTOOD.  
 **Initial sport:** Football  
 **Primary loop:** Context → Briefing → Match Thesis → Decision Replay → Sports IQ
@@ -15,7 +15,7 @@ The target is not a feature-count milestone. Every analytical screen must commun
 
 | Month | Workstream | Shippable outcome | Exit gate |
 |---|---|---|---|
-| 1 | Foundation and quality | Stable 6.6 baseline; accurate CI; reliable mobile navigation; test coverage for new screens | Static, production-budget, MVP and Chromium/WebKit journeys run on branch pushes; no known P0/P1 defects |
+| 1 | Foundation and quality | Stable 6.7 baseline; accurate CI; reliable mobile navigation; test coverage for new screens | Static, production-budget, MVP and Chromium/WebKit journeys run on branch pushes; no known P0/P1 defects |
 | 2 | Data contracts and provenance | Canonical football entities, provider IDs, source registry, timestamps, freshness and demo/live separation | Every provider-backed record is traceable to provider, provider ID, retrieval time and source status |
 | 3 | Team Intelligence v1 | Team profile, competition/season context, style hypotheses and recent verified results | Team profile renders only fields supported by the selected provider; missing fields remain explicit |
 | 4 | Team comparison | Side-by-side team comparison, strengths/risks by phase, tactical matchup workspace | Comparison uses the same time window and comparable inputs on both sides; no unsupported composite score |
@@ -83,7 +83,7 @@ At the end of months 2, 4, 6, 8 and 10, review provider cost/rights, data qualit
 2. Run smoke, production-budget and MVP gates in CI, not only as optional local commands.
 3. Count every asset actually loaded by `index.html` in the runtime budget.
 4. Fix stale product-name assertions in tests.
-5. Add Playwright coverage for the 6.6 Home, Match Center, AI Core, Match Intelligence and Profile enhancements.
+5. Add Playwright coverage for the 6.7 Home, Match Center, AI Core, Match Intelligence and Profile enhancements.
 6. Record any remaining defects and do not merge to `main` until required checks pass.
 
 **Status:** Month 1 is in progress. No production deployment or merge to `main` is implied by work on the feature branch.
