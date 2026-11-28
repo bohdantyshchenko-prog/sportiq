@@ -125,7 +125,7 @@ jobs:
           await page.locator('[data-nav="matches"]').click();
           await page.locator('#vxMatchSearch').waitFor();
           await page.locator('#vxMatchSearch').fill('Polissya');
-          await page.waitForFunction(() => [...document.querySelectorAll('#matchList .mini-match')].filter(card => !card.hidden).length >= 1);
+          await page.waitForFunction(() => [...document.querySelectorAll('#matchList .mini-match')].filter(card => !card.hidden).length === 1);
           if (!(await page.locator('#matchList .mini-match:not([hidden]) .vx-demo-flag').count())) throw new Error('Demo fixture label missing in Match Center');
           await page.locator('#matchList .mini-match:not([hidden])').click();
           await page.locator('.vmd-overlay').waitFor();
