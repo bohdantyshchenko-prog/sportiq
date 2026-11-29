@@ -94,3 +94,7 @@ The smoke test checks script and stylesheet wiring, offline cache coverage, runt
 ## Product boundary
 
 VELQOR does not claim live scores, real provider data, push delivery or server-generated AI unless those integrations are explicitly configured and enabled. The application must continue to disclose curated fixtures and local analysis boundaries until production data providers and server AI are connected.
+
+## Data integrity foundation
+
+Canonical entity/provenance/freshness contract (draft, not a live provider connection): [docs/VELQOR_DATA_CONTRACT_0_1.md](docs/VELQOR_DATA_CONTRACT_0_1.md).
