@@ -107,3 +107,8 @@ input[type="range"] { width:100%; }
 /* Keep onboarding content inside the active modal sheet; prevent a nested fixed overlay from blocking its controls. */
 #modal .onboarding { position:relative; inset:auto; z-index:auto; display:block; place-items:initial; background:transparent; }
 #modal .onboarding .primary { position:relative; z-index:1; }
+
+/* Modal sheet must sit above its backdrop, including mobile onboarding controls. */
+#modal .backdrop { z-index:0; }
+#modal .sheet { z-index:1; }
+#modal #modalBody { position:relative; z-index:1; }
