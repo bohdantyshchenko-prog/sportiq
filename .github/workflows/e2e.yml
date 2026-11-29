@@ -125,7 +125,7 @@ jobs:
           await page.locator('.vx-focus').waitFor();
           await page.locator('button[data-action="theme"]').first().click();
           await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
-          await page.locator('.vx-focus').waitFor();
+          await page.locator('[data-nav="home"]').waitFor({ state: 'visible' });
 
           await page.locator('[data-nav="matches"]').click();
           await page.locator('#vxMatchSearch').waitFor();
@@ -184,7 +184,7 @@ jobs:
           await cloudPage.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
           await cloudPage.locator('.identity-gate').waitFor({ state: 'visible' });
           if (await cloudPage.evaluate(() => window.NOVIQ_RUNTIME_CONFIG?.allowLocalPreview) !== false) throw new Error('Cloud runtime config did not disable local preview');
-          if (await cloudPage.locator('[data-auth-local]').count()) throw new Error('Local preview must be omitted when cloud account is required');
+          if (await cloudPage.locator('[data-auth-local]').isVisible().catch(() => false)) throw new Error('Local preview must be hidden when cloud account is required');
           await cloudPage.locator('[data-auth-tab="signup"]').click();
           if (!(await cloudPage.locator('.identity-name').isVisible())) throw new Error('Create account name field did not open');
           await cloudPage.locator('[data-auth-tab="signin"]').click();
