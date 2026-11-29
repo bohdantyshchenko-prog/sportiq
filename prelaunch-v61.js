@@ -109,7 +109,7 @@
           <button class="identity-link" type="button" data-auth-recover>${escape(t('forgot'))}</button>
           <p class="identity-status" role="status" aria-live="polite"></p>
         </form>` : `<div class="identity-offline"><b>${escape(t('cloudOff'))}</b><p>${escape(t('localNote'))}</p></div>`}
-        ${runtime.allowLocalPreview !== false ? `<button class="identity-local" type="button" data-auth-local>${escape(t('local'))}</button>` : ''}
+        ${runtime.allowLocalPreview === true ? `<button class="identity-local" type="button" data-auth-local>${escape(t('local'))}</button>` : ''}
         <div class="identity-trust"><a href="privacy.html">Privacy</a><span>·</span><a href="terms.html">Beta Terms</a></div>
       </div>
     </section>`;
@@ -317,7 +317,7 @@
           N.storage.save({ backup: false });
         }
         dialog.close();
-        queueProfileRender();
+        renderProfile();
       } catch (error) {
         $('[role="status"]', form).textContent = t('syncFailed');
         N.platform?.capture?.(error, { area: 'profile-save' });
