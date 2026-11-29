@@ -85,7 +85,7 @@ assert.ok(data.includes("mode:'curated-demo'") && data.includes('liveFeedConnect
 assert.ok(app.includes("calibrationUnavailable") && app.includes("patternUnavailable"), 'empty-state analytics copy missing');
 assert.ok(core.includes("product:'VELQOR'") && core.includes('productVersion:N.platform?.release?.version'), 'VELQOR backup product version missing');
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
-assert.ok(platform.includes("version:'6.7.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
+assert.ok(platform.includes("version:'6.7.1'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
 assert.ok(app.includes('data-testid="save-thesis"') && app.includes('data-testid="replay"'));
 assert.ok(!app.includes('alert(') && !app.includes('confirm('));
 assert.ok(a11y.includes("child.setAttribute('inert'"));
