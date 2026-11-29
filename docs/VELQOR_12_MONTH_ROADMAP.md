@@ -5,6 +5,10 @@
 **Initial sport:** Football  
 **Primary loop:** Context → Briefing → Match Thesis → Decision Replay → Sports IQ
 
+## Data contract 0.1 — groundwork ahead of Month 2
+
+A draft canonical football entity, provider provenance, freshness and AI-grounding contract is published at [VELQOR_DATA_CONTRACT_0_1.md](VELQOR_DATA_CONTRACT_0_1.md). It is a design artifact only: no provider is selected, connected or claimed live. Month 2 still requires provider rights/coverage/price review and adapter implementation.
+
 ## Product outcome
 
 At the end of this program, VELQOR should be a dependable football-intelligence product that helps a user understand teams, players and matches; construct evidence-based scenarios; review the quality of prior decisions; and build a personal learning history.
