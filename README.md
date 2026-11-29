@@ -98,3 +98,5 @@ VELQOR does not claim live scores, real provider data, push delivery or server-g
 ## Data integrity foundation
 
 Canonical entity/provenance/freshness contract (draft, not a live provider connection): [docs/VELQOR_DATA_CONTRACT_0_1.md](docs/VELQOR_DATA_CONTRACT_0_1.md).
+
+Provider selection checklist: [docs/VELQOR_PROVIDER_SELECTION_GATE.md](docs/VELQOR_PROVIDER_SELECTION_GATE.md).
