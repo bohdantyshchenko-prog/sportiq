@@ -103,3 +103,7 @@ input[type="range"] { width:100%; }
 @media (prefers-reduced-motion:no-preference) { .screen.active{animation:rise .28s ease}.hero,.match-card{animation:rise .38s ease} }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important} }
 @keyframes rise { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+/* Keep onboarding content inside the active modal sheet; prevent a nested fixed overlay from blocking its controls. */
+#modal .onboarding { position:relative; inset:auto; z-index:auto; display:block; place-items:initial; background:transparent; }
+#modal .onboarding .primary { position:relative; z-index:1; }
