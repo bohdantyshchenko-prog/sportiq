@@ -85,3 +85,19 @@ html[data-theme="light"]{--surface:#fff;--surface-2:#f1f1e9;--line:rgba(23,28,22
 [data-screen="matches"] .vx-search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-screen="matches"] .vx-helper,[data-screen="matches"] .vx-match-count{margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.45}
 [data-screen="matches"] .vx-match-count{font-weight:800}
+
+/* 0.4 — Match Intelligence modal */
+.vmd-panel{background:linear-gradient(155deg,var(--surface),var(--surface-2));border-color:color-mix(in srgb,var(--accent) 16%,var(--line));box-shadow:0 30px 100px rgba(0,0,0,.52)}
+.vmd-panel header{position:sticky;top:-20px;z-index:2;margin:-4px -4px 0;padding:8px 4px 12px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px)}
+.vmd-panel h2{letter-spacing:-.045em;font-weight:950}
+.vmd-warning{border:1px solid color-mix(in srgb,var(--accent) 15%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface-2))}
+.vmd-panel section{padding:16px 0}
+.vmd-panel section h3{letter-spacing:.025em;text-transform:uppercase;font-size:10px;font-weight:950;color:var(--muted)}
+.vmd-versus>div,.vmd-signals>div{border-radius:17px;background:linear-gradient(140deg,var(--surface-2),var(--surface));border-color:color-mix(in srgb,var(--accent) 8%,var(--line))}
+.vmd-versus b{font-size:13px;letter-spacing:-.01em}
+.vmd-signals b{font-size:18px;font-variant-numeric:tabular-nums}
+.vmd-panel ul{line-height:1.55}
+.vmd-panel footer button{min-height:46px;transition:transform .15s,filter .15s}
+.vmd-panel footer button:active{transform:scale(.98)}
+.vmd-panel footer .vmd-primary{box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 20%,transparent)}
+@media(max-width:480px){.vmd-panel header{top:-16px;margin:-3px -3px 0}.vmd-panel section{padding:14px 0}}
