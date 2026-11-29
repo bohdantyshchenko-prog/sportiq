@@ -46,7 +46,7 @@ assert.deepEqual(scripts, [
   'match-detail.js',
   'velqor-experience.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css']);
 assert.ok(index.includes('<title>VELQOR') && manifest.name.startsWith('VELQOR'), 'VELQOR brand metadata mismatch');
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
