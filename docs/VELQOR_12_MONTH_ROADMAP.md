@@ -7,7 +7,7 @@
 
 ## Data contract 0.1 — groundwork ahead of Month 2
 
-A draft canonical football entity, provider provenance, freshness and AI-grounding contract is published at [VELQOR_DATA_CONTRACT_0_1.md](VELQOR_DATA_CONTRACT_0_1.md). It is a design artifact only: no provider is selected, connected or claimed live. Month 2 still requires provider rights/coverage/price review and adapter implementation.
+A draft canonical football entity, provider provenance, freshness and AI-grounding contract is published at [VELQOR_DATA_CONTRACT_0_1.md](VELQOR_DATA_CONTRACT_0_1.md). Provider review is governed by the [provider selection worksheet](VELQOR_PROVIDER_SELECTION_GATE.md). It is a design artifact only: no provider is selected, connected or claimed live. Month 2 still requires provider rights/coverage/price review and adapter implementation.
 
 ## Product outcome
 
