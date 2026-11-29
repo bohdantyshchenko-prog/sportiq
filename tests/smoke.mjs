@@ -76,7 +76,7 @@ assert.ok(read('home-experience-polish.js').includes('DEMO CONTENT · NOT LIVE D
 assert.ok(read('decision-lens.js').includes('cards.filter(card => !card.hidden)') && read('decision-lens.js').includes('currentOrder.join'), 'Decision Lens reordering guard missing');
 assert.ok(read('velqor-ten.js').includes('10 PRODUCT MODULES') && read('velqor-ten.js').includes('Sports Twin'), 'VELQOR ten-module layer missing');
 assert.ok(read('velqor-ten.js').includes('World Snapshot & Activity'), 'Snapshot/activity module missing');
-assert.ok(sw.includes("const VERSION='6.7.8'"), 'service worker release mismatch');
+assert.ok(sw.includes("const VERSION='6.7.9'"), 'service worker release mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 assert.ok(core.includes('sportsIQ:0') && core.includes('completedLoops:0'), 'fresh install must not show fabricated progress');
