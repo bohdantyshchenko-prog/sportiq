@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "audit": "npm audit --audit-level=high",
-    "test:smoke": "node tests/smoke.mjs",
+    "test:smoke": "node tests/smoke.mjs && node tests/intelligence-v67.mjs",
     "test:production": "node tests/production-gates.mjs",
     "test:mvp": "node tests/mvp-gates.mjs",
     "test:e2e": "playwright test",

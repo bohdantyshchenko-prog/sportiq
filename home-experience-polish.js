@@ -96,7 +96,9 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char])));
 
-  const getCopy = () => copy[N.state?.language] || copy.ru;
+  const getCopy = () => N.i18n
+    ? N.i18n.namespace('home', copy.en, copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || {})
+    : (copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || copy.en);
   const includesTeam = (match, team) => {
     if (!team) return false;
     const needle = team.trim().toLocaleLowerCase();

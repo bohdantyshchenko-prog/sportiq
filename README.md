@@ -12,6 +12,7 @@ The product is being developed as a 12-month, gated programme. The sequence prio
 
 - [12-month roadmap](docs/VELQOR_12_MONTH_ROADMAP.md)
 - [6.7 engineering baseline](docs/VELQOR_6_7_BASELINE.md)
+- [6.5–6.7 implementation notes](docs/VELQOR_6_5_TO_6_7_IMPLEMENTATION.md)
 
 
 VELQOR 6.7 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
@@ -32,6 +33,8 @@ Bundled fixtures and signals are curated demonstration content. They are clearly
 10. World Snapshot & Activity
 
 ## Match Intelligence
+
+The 6.5–6.7 implementation adds evidence-gated factor scoring, confidence and uncertainty separation, conditional scenarios, and a phase-based match timeline. Provider events are rendered only with verified provenance; analyst notes remain local. The current bundled fixtures still have no connected provider or venue coordinates, so they do not produce live events or proximity-based venue recommendations. See [6.5–6.7 implementation notes](docs/VELQOR_6_5_TO_6_7_IMPLEMENTATION.md).
 
 Match Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
 
@@ -60,7 +63,8 @@ The added layer is presentation and local interaction only. It does not add a sp
 - Decision Replay focused on decision quality rather than luck
 - Sports IQ, calibration and personal patterns
 - structured AI Core answers with confidence and source labels
-- RU / UA / EN localization
+- RU / UA / EN localization with an extensible BCP-47 locale registry and English fallback
+- privacy-first regional context: manual city/country preferences, timezone/locale country hints and opt-in session-only geolocation
 - Dark and Light themes using the VELQOR black, off-white and electric-lime palette
 - validated local persistence and version migration
 - JSON export and validated import

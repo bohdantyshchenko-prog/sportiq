@@ -16,6 +16,11 @@ const api = read('api-client.js');
 const prelaunch = read('prelaunch-v61.js');
 const matchDetail = read('match-detail.js');
 const matchEngine = read('match-engine.js');
+const matchEngineV67 = read('match-engine-v67.js');
+const intelligenceUiV67 = read('match-intelligence-ui-v67.js');
+const i18nV67 = read('i18n-v67.js');
+const geoV67 = read('geo-recommendations-v67.js');
+const regionalCssV67 = read('regional-intelligence-v67.css');
 const experience = read('velqor-experience.js');
 const experienceCss = read('velqor-experience.css');
 const prelaunchCss = read('prelaunch-v61.css');
@@ -34,6 +39,7 @@ assert.deepEqual(scripts, [
   'api-client.js',
   'data.js',
   'core-v52.js',
+  'i18n-v67.js',
   'platform-v6.js',
   'app-v52.js',
   'a11y-v52.js',
@@ -43,10 +49,13 @@ assert.deepEqual(scripts, [
   'decision-lens.js',
   'velqor-ten.js',
   'match-engine.js',
+  'match-engine-v67.js',
   'match-detail.js',
-  'velqor-experience.js'
+  'match-intelligence-ui-v67.js',
+  'velqor-experience.js',
+  'geo-recommendations-v67.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css', 'regional-intelligence-v67.css']);
 assert.ok(index.includes('<title>VELQOR') && manifest.name.startsWith('VELQOR'), 'VELQOR brand metadata mismatch');
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -59,12 +68,19 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
-assert.ok(sw.includes("const VERSION='6.7.9'"), 'service-worker version mismatch');
+assert.ok(sw.includes("const VERSION='6.7.10'"), 'service-worker version mismatch');
 assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-experience-polish.css'"), 'home experience assets missing from offline cache');
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
 assert.ok(index.includes('match-detail.js') && index.includes('match-detail.css') && index.includes('match-engine.js') && index.includes('match-engine.css'), 'Match Intelligence assets are not loaded');
 assert.ok(matchEngine.includes('N.matchIntelligence={weights:W,evaluate:get}') && matchEngine.includes('No forecast, odds or win probabilities are calculated'), 'Match Intelligence engine contract missing');
 assert.ok(matchDetail.includes('t.factors') && matchDetail.includes('t.scenarios') && matchDetail.includes('t.missingList'), 'Match Intelligence factor/scenario UI missing');
+assert.ok(i18nV67.includes("register('ru'") && i18nV67.includes("register('uk'") && i18nV67.includes("register('en'"), 'RU/UK/EN locale packs missing');
+assert.ok(i18nV67.includes('getCanonicalLocales') && i18nV67.includes('function namespace') && i18nV67.includes('register,'), 'extensible BCP-47 locale registry missing');
+assert.ok(matchEngineV67.includes("mode !== 'provider'") && matchEngineV67.includes("provenance.verified === true"), 'verified provenance gate missing');
+assert.ok(matchEngineV67.includes('likelihood: null') && matchEngineV67.includes('No outcome probabilities'), 'engine must abstain from unsupported probabilities');
+assert.ok(intelligenceUiV67.includes('data-v67-phase') && intelligenceUiV67.includes('timelineObservations') && intelligenceUiV67.includes("provenance.mode === 'provider'"), '6.7 verified timeline and analyst notes missing');
+assert.ok(geoV67.includes('navigator.geolocation.getCurrentPosition') && geoV67.includes('sessionCoordinates') && geoV67.includes('recommendationList'), 'session-only geolocation and regional recommendations missing');
+assert.ok(geoV67.includes('data-vgeo-key') && regionalCssV67.includes('.vgeo-home'), 'regional widget render guard/styles missing');
 assert.ok(sw.includes('./match-engine.js') && sw.includes('./match-engine.css'), 'Match Intelligence engine assets missing from offline cache');
 assert.ok(matchDetail.includes('TACTICAL HYPOTHESES') && matchDetail.includes('data-vmd-thesis'), 'Match Intelligence detail overlay missing');
 assert.ok(sw.includes('./match-detail.js') && sw.includes('./match-detail.css'), 'Match Intelligence assets missing from offline cache');
@@ -76,7 +92,7 @@ assert.ok(read('home-experience-polish.js').includes('DEMO CONTENT · NOT LIVE D
 assert.ok(read('decision-lens.js').includes('cards.filter(card => !card.hidden)') && read('decision-lens.js').includes('currentOrder.join'), 'Decision Lens reordering guard missing');
 assert.ok(read('velqor-ten.js').includes('10 PRODUCT MODULES') && read('velqor-ten.js').includes('Sports Twin'), 'VELQOR ten-module layer missing');
 assert.ok(read('velqor-ten.js').includes('World Snapshot & Activity'), 'Snapshot/activity module missing');
-assert.ok(sw.includes("const VERSION='6.7.9'"), 'service worker release mismatch');
+assert.ok(sw.includes("const VERSION='6.7.10'"), 'service worker release mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 assert.ok(core.includes('sportsIQ:0') && core.includes('completedLoops:0'), 'fresh install must not show fabricated progress');
@@ -85,7 +101,7 @@ assert.ok(data.includes("mode:'curated-demo'") && data.includes('liveFeedConnect
 assert.ok(app.includes("calibrationUnavailable") && app.includes("patternUnavailable"), 'empty-state analytics copy missing');
 assert.ok(core.includes("product:'VELQOR'") && core.includes('productVersion:N.platform?.release?.version'), 'VELQOR backup product version missing');
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
-assert.ok(platform.includes("version:'6.7.1'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
+assert.ok(platform.includes("version:'6.7.10'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
 assert.ok(app.includes('data-testid="save-thesis"') && app.includes('data-testid="replay"'));
 assert.ok(!app.includes('alert(') && !app.includes('confirm('));
 assert.ok(a11y.includes("child.setAttribute('inert'"));

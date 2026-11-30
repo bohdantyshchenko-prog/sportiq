@@ -81,7 +81,9 @@
 
   function migrate(saved = {}) {
     const state = {...clone(defaults), ...saved};
-    state.language = saved.language === 'ua' ? 'uk' : ['ru','uk','en'].includes(saved.language) ? saved.language : 'ru';
+    const requestedLanguage = saved.language === 'ua' ? 'uk' : String(saved.language || 'ru');
+    state.language = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(requestedLanguage) ? requestedLanguage : 'ru';
+    try { state.language = Intl.getCanonicalLocales(state.language)[0] || 'ru'; } catch { state.language = 'ru'; }
     state.onboardingSeen = Boolean(saved.onboardingSeen || saved.onboarding?.completed);
     state.theses = Array.isArray(saved.theses) ? saved.theses : saved.thesis ? [{id:saved.thesis.id || id('thesis'), ...saved.thesis}] : [];
     state.replays = Array.isArray(saved.replays) ? saved.replays : saved.replay?.completedAt ? [{id:saved.replay.id || id('replay'), ...saved.replay}] : [];
