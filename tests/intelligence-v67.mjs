@@ -102,6 +102,15 @@ const unapprovedResult = engine.evaluate({ id: 'unapproved-match', intelligenceI
 assert.equal(unapprovedResult.factors.find(factor => factor.id === 'teamForm').status, 'MISSING',
   'unapproved provider records must not enter the evidence model');
 
+const unknownFreshness = providerEvidence(45);
+unknownFreshness.provenance.freshness = 'unknown';
+const unknownFreshnessResult = engine.evaluate({
+  id: 'unknown-freshness-match',
+  intelligenceInputs: { teamForm: unknownFreshness }
+});
+assert.equal(unknownFreshnessResult.factors.find(factor => factor.id === 'teamForm').status, 'MISSING',
+  'unknown source freshness must not be scored');
+
 const staleTimestamp = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString();
 const stale = engine.evaluate({
   id: 'stale-match',

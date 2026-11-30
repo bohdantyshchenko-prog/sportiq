@@ -378,7 +378,7 @@
     const candidates = [...new Set([requested, base, 'en', 'ru'])];
     for (const candidate of candidates) {
       const namespaced = at(packs[candidate], key);
-      if (namespaced !== undefined && namespaced !== null) return String(namespaced);
+      if (typeof namespaced === 'string' || typeof namespaced === 'number') return String(namespaced);
       if (!key.includes('.')) {
         const flat = N.copy[candidate] && N.copy[candidate][key];
         if (flat !== undefined && flat !== null) return String(flat);

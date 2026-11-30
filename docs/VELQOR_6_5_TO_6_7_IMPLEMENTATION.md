@@ -9,7 +9,7 @@ The browser engine consumes normalized factor records from \`match.intelligenceI
 - \`provenance.mode = "provider"\`
 - \`provenance.verified = true\`
 - a provider key, namespaced provider record ID, source and retrieval timestamp
-- `licenseReviewStatus = "approved"` and an explicit evidence-quality value from 0 to 1
+- `licenseReviewStatus = "approved"`, `freshness = "fresh"` and an explicit evidence-quality value from 0 to 1
 - a numeric score in the range -100 to +100 (non-lineup factor records also require a positive sample size)
 
 The score orientation is fixed: positive favors the home team, negative favors the away team. Scores describe factor direction, not a result probability. Evidence quality is supplied by the normalized provider adapter and capped by sample-size sufficiency; it is not inferred from the score itself.

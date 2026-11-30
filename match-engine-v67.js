@@ -43,6 +43,7 @@
     const ageMs = now - timestamp;
     if (ageMs < -5 * 60 * 1000) return null;
     const explicitFreshness = provenance.freshness || row.freshness;
+    if (!['fresh', 'stale'].includes(explicitFreshness)) return null;
     const stale = explicitFreshness === 'stale' || ageMs > definition.maxAgeHours * 60 * 60 * 1000;
     if (stale) return { stale: true, providerKey, source, retrievedAt, score: null, quality: 0 };
     const sampleSize = Number(row.sampleSize || provenance.sampleSize || 0);
