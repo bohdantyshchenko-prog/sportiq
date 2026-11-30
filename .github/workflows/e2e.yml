@@ -196,6 +196,7 @@ jobs:
           await cloudPage.locator('#identityGate').waitFor({ state: 'detached' });
           const storedSession = await cloudPage.evaluate(() => JSON.parse(localStorage.getItem('noviq-auth-session-v2')));
           if (!storedSession?.accessToken || storedSession?.password) throw new Error('Cloud session persistence contract is invalid');
+          if (await cloudPage.getByTestId('start-onboarding').count()) await cloudPage.getByTestId('start-onboarding').click();
           await cloudPage.locator('[data-nav="profile"]').click();
           await cloudPage.locator('.prelaunch-profile').waitFor();
           const cloudProfile = await cloudPage.locator('.prelaunch-profile').textContent();
