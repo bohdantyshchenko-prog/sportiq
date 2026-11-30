@@ -22,7 +22,6 @@ const i18nV67 = read('i18n-v67.js');
 const geoV67 = read('geo-recommendations-v67.js');
 const decisionLens = read('decision-lens.js');
 const velqorTen = read('velqor-ten.js');
-const prelaunch = read('prelaunch-v61.js');
 const mvp = read('mvp-beta.js');
 const regionalCssV67 = read('regional-intelligence-v67.css');
 const experience = read('velqor-experience.js');
