@@ -16,7 +16,9 @@
   const escape = N.util?.escape || (value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[char])));
-  const t = () => copy[N.state?.language] || copy.ru;
+  const t = () => N.i18n
+    ? N.i18n.namespace('decisionLens', copy.en, copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || {})
+    : (copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || copy.en);
   let query = '';
   let sort = 'iq';
   let status = 'all';

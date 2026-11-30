@@ -54,7 +54,7 @@ NOVIQ.i18n.register('fr-CA', {
 });
 \`\`\`
 
-Untranslated keys fall back to English. The registry updates the language selector when a locale is registered at runtime. Module dictionaries can be extended through the \`home\`, \`matchDetail\` and \`experience\` namespaces.
+Untranslated keys fall back to English. The registry updates the language selector when a locale is registered at runtime. Module dictionaries can be extended through the home, matchDetail, experience, decisionLens, velqorTen, prelaunch and mvp namespaces. The legacy noviq:language-changed event is emitted alongside the VELQOR event so existing modules refresh after a language switch.
 
 ## Regional context and geolocation
 

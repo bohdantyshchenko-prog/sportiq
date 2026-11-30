@@ -13,7 +13,12 @@
   };
 
   const lang = () => N.state?.language || 'ru';
-  const t = key => (copy[lang()] || copy.ru)[key] || key;
+  const t = key => {
+    const dictionary = N.i18n
+      ? N.i18n.namespace('mvp', copy.en, copy[lang()] || copy[String(lang()).split('-')[0]] || {})
+      : (copy[lang()] || copy[String(lang()).split('-')[0]] || copy.en);
+    return dictionary[key] || N.t?.(key) || key;
+  };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } };
   const writeJson = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };

@@ -71,7 +71,12 @@
     }
   };
 
-  const t = key => (copy[N.state?.language] || copy.ru)[key] || key;
+  const t = key => {
+    const dictionary = N.i18n
+      ? N.i18n.namespace('prelaunch', copy.en, copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || {})
+      : (copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || copy.en);
+    return dictionary[key] || N.t?.(key) || key;
+  };
 
   const metadataName = () => {
     const metadata = currentUser()?.user_metadata || currentUser()?.userMetadata || {};
@@ -546,6 +551,8 @@
       queueProfileRender();
     }
   });
+
+  window.addEventListener('noviq:language-changed', () => queueProfileRender());
 
   window.addEventListener('noviq:auth-redirect', () => {
     if (N.session) {

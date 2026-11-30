@@ -14,6 +14,7 @@ function loadEngine() {
 
 function loadI18n() {
   const events = [];
+  const windowEvents = [];
   let saves = 0;
   class MockCustomEvent {
     constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
@@ -29,7 +30,8 @@ function loadI18n() {
         state: { language: 'ru' },
         util: { format: value => String(value) },
         storage: { save: () => { saves += 1; } }
-      }
+      },
+      dispatchEvent: event => { windowEvents.push(event); }
     },
     document: {
       documentElement: { lang: 'ru' },
@@ -38,7 +40,7 @@ function loadI18n() {
     CustomEvent: MockCustomEvent
   };
   vm.runInNewContext(read('i18n-v67.js'), context, { filename: 'i18n-v67.js' });
-  return { i18n: context.window.NOVIQ.i18n, N: context.window.NOVIQ, events, get saves() { return saves; } };
+  return { i18n: context.window.NOVIQ.i18n, N: context.window.NOVIQ, events, windowEvents, get saves() { return saves; } };
 }
 
 const engine = loadEngine();
@@ -155,5 +157,6 @@ assert.equal(locale.i18n.t('intelligence.noProvider'), 'No verified external spo
   'untranslated future-locale keys must fall back to English');
 assert.equal(locale.saves, 1);
 assert.ok(locale.events.some(event => event.type === 'velqor:localeschange'));
+assert.ok(locale.windowEvents.some(event => event.type === 'noviq:language-changed'));
 
 console.log('VELQOR 6.5–6.7 evidence, scenario and locale tests passed.');

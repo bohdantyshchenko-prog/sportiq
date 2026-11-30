@@ -414,6 +414,9 @@
     document.documentElement.dir = metadata[key]?.direction || 'ltr';
     if (N.storage && N.storage.save) N.storage.save();
     document.dispatchEvent(new CustomEvent('velqor:languagechange', { detail: { locale: key } }));
+    if (typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('noviq:language-changed', { detail: { locale: key } }));
+    }
     return true;
   }
 
