@@ -90,7 +90,7 @@
     for(const [label,href] of [[t('about'),'about.html'],[t('privacy'),'privacy.html'],[t('terms'),'terms.html']]){ const a=document.createElement('a'); a.className='mvp-setting-link'; a.href=href; a.textContent=label; a.target='_blank'; a.rel='noopener'; settings.append(a); }
   }
 
-  function syncBrand(){ const version=document.querySelector('.brand span'); if(version)version.textContent='6 MVP'; }
+  function syncBrand(){ const version=document.querySelector('.brand span'); if(version)version.textContent='6.9'; }
 
   function buildReport() {
     reconcileHistory();
