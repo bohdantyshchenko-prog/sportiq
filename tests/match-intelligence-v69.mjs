@@ -52,15 +52,16 @@ const fixture = (id, date, homeId, awayId, homeScore, awayScore, options = {}) =
   ];
   const lineups = [];
   if (options.player !== false) {
+    const playerTeamId = homeId === 'team-a' || awayId === 'team-a' ? 'team-a' : homeId;
     lineups.push({
-      providerRecordId: id + ':lineup-101', teamId: homeId, playerId: 'player-101',
+      providerRecordId: id + ':lineup-101', teamId: playerTeamId, playerId: 'player-101',
       playerName: 'Sample Midfielder', jerseyNumber: 8, position: 'CM',
       formationField: 'M', formationPosition: 8, role: 'Starting XI',
       provenance: source,
       statistics: [
         playerStat(id + ':minutes', 'minutes', 'MINUTES_PLAYED', 'Minutes Played', options.minutes ?? 90),
         playerStat(id + ':rating', 'rating', 'RATING', 'Rating', options.rating ?? 7.5),
-        playerStat(id + ':goals', 'goals', 'GOALS', 'Goals', options.goals ?? 1)
+        playerStat(id + ':goals', 'goals', 'GOALS', 'Goals', options.goals ?? 0)
       ]
     });
   }
@@ -108,7 +109,7 @@ assert.equal(players[0].name, 'Sample Midfielder');
 assert.equal(players[0].appearances, 5);
 assert.equal(players[0].starts, 5);
 assert.equal(players[0].metrics.minutes, 420);
-assert.equal(players[0].metrics.goals, 4);
+assert.equal(players[0].metrics.goals, 3);
 assert.ok(Math.abs(players[0].metrics.rating - 7.8) < 0.001);
 
 const pendingMatch = fixture('pending', '2026-11-28', 'team-a', 'opponent-6', 3, 0);
