@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const N = window.NOVIQ = window.NOVIQ || {};
-  const RELEASE = Object.freeze({ version:'6.8.0', channel:'closed-beta', schema:'5.2-compatible+cloud-sync', buildDate:'2026-11-30' });
+  const RELEASE = Object.freeze({ version:'6.9.0', channel:'closed-beta', schema:'5.2-compatible+cloud-sync', buildDate:'2026-12-01' });
   const FLAGS = Object.freeze({ weeklyReport:true, decisionMemory:true, localTelemetry:true, crashRecovery:true, installPrompt:true, cloudIdentity:true, cloudSync:true });
   const MAX_EVENTS = 200, MAX_ERRORS = 50, key = 'noviq-v6-platform';
   const read = () => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; } };
