@@ -40,7 +40,11 @@ describe('Sportmonks fixture normalization', () => {
     expect(result?.homeScore).toBe(1);
   });
   it('normalizes teams, competition, venue coordinates, scores and timeline provenance', () => {
-    const result = normalizeSportmonksFixture(fixture, { retrievedAt: new Date('2026-11-30T12:00:00.000Z'), publicationApproved: true });
+    const result = normalizeSportmonksFixture(fixture, {
+      retrievedAt: new Date('2026-11-30T12:00:00.000Z'),
+      publicationApproved: true,
+      sourceUrl: 'https://api.sportmonks.com/v3/football/fixtures/between/2026-12-02/2026-12-03?include=participants'
+    });
     expect(result).not.toBeNull();
     expect(result?.provider).toBe('sportmonks');
     expect(result?.status).toBe('UPCOMING');
