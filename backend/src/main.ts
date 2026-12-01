@@ -273,16 +273,17 @@ const fetchSportmonksFixtures = async (from: string, to: string): Promise<Normal
         page: String(page),
         timezone: 'UTC'
       });
-      const response = await sportmonksRequest(
-        '/fixtures/between/' + encodeURIComponent(from) + '/' + encodeURIComponent(to) + '?' + query.toString()
-      );
+      const endpoint = '/fixtures/between/' + encodeURIComponent(from) + '/' + encodeURIComponent(to) + '?' + query.toString();
+      const response = await sportmonksRequest(endpoint);
+      const sourceUrl = env.SPORTMONKS_BASE_URL.replace(/\/$/, '') + endpoint;
       const rows = Array.isArray(response.data) ? response.data : [];
       const retrievedAt = new Date();
       for (const row of rows) {
         const normalized = normalizeSportmonksFixture(row, {
           retrievedAt,
           publicationApproved: env.SPORTS_DATA_PUBLICATION_APPROVED,
-          sourceBaseUrl: env.SPORTMONKS_BASE_URL
+          sourceBaseUrl: env.SPORTMONKS_BASE_URL,
+          sourceUrl
         });
         if (normalized) fixtures.push(normalized);
       }
@@ -411,14 +412,17 @@ const fetchSportmonksLiveScores = async (): Promise<NormalizedSportsFixture[]> =
       include: 'participants.country;venue.country;league.country;state;scores;events.type;events.player;events.relatedPlayer;statistics.type;lineups.player;lineups.type;lineups.position;lineups.details.type;sidelined.player;sidelined.sideline',
       timezone: 'UTC'
     });
-    const response = await sportmonksRequest('/livescores/inplay?' + query.toString());
+    const endpoint = '/livescores/inplay?' + query.toString();
+    const response = await sportmonksRequest(endpoint);
+    const sourceUrl = env.SPORTMONKS_BASE_URL.replace(/\/$/, '') + endpoint;
     const rows = Array.isArray(response.data) ? response.data : [];
     const retrievedAt = new Date();
     const fixtures = rows.flatMap(row => {
       const normalized = normalizeSportmonksFixture(row, {
         retrievedAt,
         publicationApproved: env.SPORTS_DATA_PUBLICATION_APPROVED,
-        sourceBaseUrl: env.SPORTMONKS_BASE_URL
+        sourceBaseUrl: env.SPORTMONKS_BASE_URL,
+        sourceUrl
       });
       return normalized ? [normalized] : [];
     });
