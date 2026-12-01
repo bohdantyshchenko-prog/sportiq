@@ -88,7 +88,10 @@ const fixture = (id, date, homeId, awayId, homeScore, awayScore, options = {}) =
       playerStat(id, 'expected_assists', 'EXPECTED_ASSISTS', 'Expected Assists', options.xa ?? 0),
       playerStat(id, 'key_passes', 'KEY_PASSES', 'Key Passes', options.keyPasses ?? 0),
       playerStat(id, 'shots_on_target', 'SHOTS_ON_TARGET', 'Shots on Target', options.shotsOnTarget ?? 0),
-      playerStat(id, 'pass_accuracy', 'PASS_ACCURACY', 'Pass Accuracy', options.passAccuracy ?? 80)
+      playerStat(id, 'pass_accuracy', 'PASS_ACCURACY', 'Pass Accuracy', options.passAccuracy ?? 80),
+      playerStat(id, 'passes', 'PASSES', 'Passes', options.passes ?? 40),
+      playerStat(id, 'aerial_duels_won', 'AERIAL_DUELS_WON', 'Aerial Duels Won', options.aerialDuelsWon ?? 1),
+      playerStat(id, 'recoveries', 'BALL_RECOVERIES', 'Ball Recoveries', options.recoveries ?? 2)
     ];
     lineups.push({
       providerRecordId: id + ':lineup-101',
@@ -227,6 +230,9 @@ assert.ok(Math.abs(players[0].metrics.expectedAssists - 0.9) < 0.001);
 assert.equal(players[0].metricSamples.expectedAssists, 4, 'missing xA remains absent and exposes a four-match sample');
 assert.equal(players[0].metrics.keyPasses, 10);
 assert.equal(players[0].metrics.shotsOnTarget, 5);
+assert.equal(players[0].metrics.passes, 200);
+assert.equal(players[0].metrics.aerialDuelsWon, 5);
+assert.equal(players[0].metrics.recoveries, 10);
 assert.equal(players[0].metrics.passAccuracy, 84);
 assert.equal(players[0].metricSamples.passAccuracy, 5);
 assert.equal(players[0].metricSamples.expectedGoals, 5);
