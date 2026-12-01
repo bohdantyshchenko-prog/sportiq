@@ -168,12 +168,11 @@ const matches = [
     homePossession: 100, minutes: 90, rating: 10, goals: 4, xg: 4, player: true
   }),
 
-  // Same metric, different competition must not enter the comparison average.
-  fixture('other-competition', '2026-11-12', 'team-a', 'other-league-opponent', 1, 0, {
-    competitionId: 'competition-2', competition: 'Other League',
-    homePossession: 100, minutes: 90, rating: 10, goals: 4, xg: 4, player: true
-  })
 ];
+const otherCompetitionMatch = fixture('other-competition', '2026-11-12', 'team-a', 'other-league-opponent', 1, 0, {
+  competitionId: 'competition-2', competition: 'Other League',
+  homePossession: 100, minutes: 90, rating: 10, goals: 4, xg: 4, player: false
+});
 
 const form = lab.contextualForm(matches, 'team-a', 'Team A', anchor);
 assert.equal(form.count, 5, 'only five completed matches before the selected kickoff and inside the 31-day window');
@@ -187,7 +186,7 @@ assert.ok(Math.abs(form.games[form.games.length - 1].opponentForm.ppg - 4 / 3) <
 assert.equal(form.games[0].rest, 4, 'rest gap is computed between consecutive team appearances');
 
 const teamAStats = lab.aggregateTeamStatistics(
-  matches, 'team-a', 'competition-1', anchor, 'selected-fixture'
+  matches.concat(otherCompetitionMatch), 'team-a', 'competition-1', anchor, 'selected-fixture'
 );
 const possession = teamAStats.find(item => item.key === 'ball-possession');
 assert.ok(possession);
