@@ -93,7 +93,7 @@ assert.equal(form.count, 5);
 assert.equal(form.record, '3-1-1');
 assert.equal(form.games[form.games.length - 1].opponent, 'opponent-1');
 assert.equal(form.games[form.games.length - 1].opponentForm.games, 3);
-assert.ok(Math.abs(form.games[form.games.length - 1].opponentForm.ppg - 7 / 3) < 0.001,
+assert.ok(Math.abs(form.games[form.games.length - 1].opponentForm.ppg - 4 / 3) < 0.001,
   'opponent PPG should exclude the direct fixture and use same-competition completed matches');
 
 const teamAStats = lab.aggregateTeamStatistics(matches, 'team-a', 'competition-1');
