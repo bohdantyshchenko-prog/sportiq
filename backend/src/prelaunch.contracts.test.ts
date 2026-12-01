@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const source = fs.readFileSync(new URL('./main.ts', import.meta.url), 'utf8');
 const schema = fs.readFileSync(new URL('../prisma/schema.prisma', import.meta.url), 'utf8');
+const provider = fs.readFileSync(new URL('./sports-provider.ts', import.meta.url), 'utf8');
 
 describe('NOVIQ 6.1 prelaunch backend contracts', () => {
   it('binds authenticated records to the JWT user', () => {
@@ -47,7 +48,7 @@ describe('NOVIQ 6.1 prelaunch backend contracts', () => {
     expect(source).toContain("...(rawFixture as Record<string, unknown>)");
     expect(source).toContain("imageUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.venue.imageUrl : null");
     expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
-    expect(source).toContain("licenseReviewStatus: options.publicationApproved ? 'approved' : 'pending'");
+    expect(provider).toContain("licenseReviewStatus: options.publicationApproved ? 'approved' : 'pending'");
     expect(source).toContain("return { data: ranked.map(item => ({");
     expect(source).toContain("locationStored: false");
   });

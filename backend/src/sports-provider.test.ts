@@ -37,7 +37,7 @@ describe('Sportmonks fixture normalization', () => {
     expect(result?.unavailablePlayers[0]?.reason).toBe('Muscle injury');
     expect(result?.teamStatistics[0]?.value).toBe(57);
     expect(result?.teamStatistics[0]?.participantName).toBe('Dnipro City');
-    expect(result?.homeScore).toBeNull();
+    expect(result?.homeScore).toBe(1);
   });
   it('normalizes teams, competition, venue coordinates, scores and timeline provenance', () => {
     const result = normalizeSportmonksFixture(fixture, { retrievedAt: new Date('2026-11-30T12:00:00.000Z'), publicationApproved: true });
