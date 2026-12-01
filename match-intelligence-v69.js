@@ -250,6 +250,17 @@
     const parsed = Date.parse(value || '');
     return Number.isFinite(parsed) ? parsed : null;
   };
+  const historyBounds = referenceDate => {
+    const anchor = dateValue(referenceDate);
+    return anchor === null ? null : {
+      start: anchor - (WINDOW_DAYS - 1) * 86400000,
+      end: anchor
+    };
+  };
+  const inHistoryWindow = (match, bounds) => {
+    const timestamp = dateValue(match && match.startsAt);
+    return timestamp !== null && (!bounds || (timestamp >= bounds.start && timestamp < bounds.end));
+  };
   const teamId = team => String(team && team.providerTeamId || '');
   const get = (value, path, fallback) => {
     const result = String(path || '').split('.').reduce((acc, key) => acc && acc[key], value);
@@ -294,13 +305,15 @@
     return { isHome, scored, conceded, result: scored > conceded ? 'W' : scored < conceded ? 'L' : 'D' };
   }
 
-  function buildCompetitionRecords(matches, excludedMatchId, beforeDate) {
+  function buildCompetitionRecords(matches, excludedMatchId, beforeDate, windowStart) {
     const records = new Map();
     const cutoff = dateValue(beforeDate);
+    const lowerBound = dateValue(windowStart);
     for (const match of matches) {
       const matchTime = dateValue(match.startsAt);
       if (!isCompleted(match) || match.id === excludedMatchId ||
-          matchTime === null || (cutoff !== null && matchTime >= cutoff)) continue;
+          matchTime === null || (cutoff !== null && matchTime >= cutoff) ||
+          (lowerBound !== null && matchTime < lowerBound)) continue;
       const competition = String(match.competitionId || '');
       for (const side of ['home', 'away']) {
         const id = sideId(match, side);
@@ -318,13 +331,11 @@
   }
 
   function contextualForm(matches, id, teamName, referenceDate) {
-    const cutoff = dateValue(referenceDate);
-    const rows = matches.filter(match => {
-      const matchTime = dateValue(match.startsAt);
-      return isCompleted(match) && matchTime !== null &&
-        (cutoff === null || matchTime < cutoff) &&
-        (sideId(match, 'home') === id || sideId(match, 'away') === id);
-    })
+    const bounds = historyBounds(referenceDate);
+    const rows = matches.filter(match =>
+      isCompleted(match) && inHistoryWindow(match, bounds) &&
+      (sideId(match, 'home') === id || sideId(match, 'away') === id)
+    )
       .sort((a, b) => (dateValue(b.startsAt) || 0) - (dateValue(a.startsAt) || 0))
       .slice(0, FORM_LIMIT);
     const summary = { W: 0, D: 0, L: 0, points: 0 };
@@ -335,7 +346,7 @@
       summary.points += own.result === 'W' ? 3 : own.result === 'D' ? 1 : 0;
       const opponent = own.isHome ? match.awayTeamRef : match.homeTeamRef;
       const opponentId = teamId(opponent);
-      const records = buildCompetitionRecords(matches, match.id, match.startsAt);
+      const records = buildCompetitionRecords(matches, match.id, match.startsAt, bounds && bounds.start);
       const opponentRecord = records.get(opponentId + '|' + String(match.competitionId || '')) || { games: 0, points: 0 };
       const opponentPpg = opponentRecord.games >= 3 ? opponentRecord.points / opponentRecord.games : null;
       const olderMatch = rows[index + 1];
@@ -367,13 +378,11 @@
     return String(stat.code || stat.typeId || stat.developerName || stat.name || '').trim().toLowerCase();
   }
 
-  function aggregateTeamStatistics(matches, id, competitionId, beforeDate) {
+  function aggregateTeamStatistics(matches, id, competitionId, beforeDate, excludedMatchId) {
     const groups = new Map();
-    const cutoff = dateValue(beforeDate);
+    const bounds = historyBounds(beforeDate);
     for (const match of matches) {
-      const matchTime = dateValue(match.startsAt);
-      if (!isCompleted(match) || matchTime === null ||
-          (cutoff !== null && matchTime >= cutoff) ||
+      if (!isCompleted(match) || match.id === excludedMatchId || !inHistoryWindow(match, bounds) ||
           String(match.competitionId || '') !== String(competitionId || '')) continue;
       for (const stat of match.teamStatistics || []) {
         if (String(stat.participantId || '') !== id || !approved(stat.provenance)) continue;
@@ -438,13 +447,11 @@
   }
 
   function aggregatePlayers(matches, id, beforeDate) {
-    const cutoff = dateValue(beforeDate);
-    const rows = matches.filter(match => {
-      const matchTime = dateValue(match.startsAt);
-      return isCompleted(match) && matchTime !== null &&
-        (cutoff === null || matchTime < cutoff) &&
-        (sideId(match, 'home') === id || sideId(match, 'away') === id);
-    })
+    const bounds = historyBounds(beforeDate);
+    const rows = matches.filter(match =>
+      isCompleted(match) && inHistoryWindow(match, bounds) &&
+      (sideId(match, 'home') === id || sideId(match, 'away') === id)
+    )
       .sort((a, b) => (dateValue(b.startsAt) || 0) - (dateValue(a.startsAt) || 0))
       .slice(0, FORM_LIMIT);
     const players = new Map();
@@ -499,8 +506,9 @@
 
   function getHistoryWindow(referenceDate) {
     const anchor = dateValue(referenceDate) || Date.now();
-    const end = new Date(anchor).toISOString().slice(0, 10);
-    const start = new Date(anchor - (WINDOW_DAYS - 1) * 86400000).toISOString().slice(0, 10);
+    const bounds = historyBounds(new Date(anchor).toISOString());
+    const end = new Date(bounds.end).toISOString().slice(0, 10);
+    const start = new Date(bounds.start).toISOString().slice(0, 10);
     return { dateFrom: start, dateTo: end };
   }
 
@@ -553,8 +561,8 @@
     const awayId = teamId(match.awayTeamRef);
     if (!homeId || !awayId) return emptyState(t('noTeamRef'));
     const competitionId = match.competitionId || match.competitionRefId || get(match, 'competitionRef.id', '');
-    const home = aggregateTeamStatistics(history.matches, homeId, competitionId, match.startsAt);
-    const away = aggregateTeamStatistics(history.matches, awayId, competitionId, match.startsAt);
+    const home = aggregateTeamStatistics(history.matches, homeId, competitionId, match.startsAt, match.id);
+    const away = aggregateTeamStatistics(history.matches, awayId, competitionId, match.startsAt, match.id);
     const awayByKey = new Map(away.map(item => [item.key, item]));
     const rows = home.filter(item => awayByKey.has(item.key))
       .map(item => ({ home: item, away: awayByKey.get(item.key) }))
