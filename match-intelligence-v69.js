@@ -9,9 +9,8 @@
   const FORM_LIMIT = 5;
   const CACHE_TTL_MS = 180000;
   const panelState = new WeakMap();
-  let historyCache = null;
-  let historyCacheAt = 0;
-  let historyInFlight = null;
+  const historyCache = new Map();
+  const historyInFlight = new Map();
 
   const COPY = {
     ru: {
@@ -43,14 +42,12 @@
       noPlayers: 'Подтверждённые составы или индивидуальная статистика игроков в этой выборке не опубликованы.',
       appearances: 'Матчи',
       starts: 'В старте',
-      minutes: 'Минуты',
-      rating: 'Средний рейтинг',
-      goals: 'Голы',
-      assists: 'Ассисты',
-      keyPasses: 'Ключевые передачи',
-      shots: 'Удары',
-      tackles: 'Отборы',
-      interceptions: 'Перехваты',
+      minutes: 'Минуты', rating: 'Средний рейтинг', goals: 'Голы', assists: 'Ассисты',
+      keyPasses: 'Ключевые передачи', chancesCreated: 'Созданные моменты', shots: 'Удары',
+      shotsOnTarget: 'Удары в створ', expectedGoals: 'Ожидаемые голы', expectedAssists: 'Ожидаемые ассисты',
+      accuratePasses: 'Точные передачи', passAccuracy: 'Точность передач', dribbles: 'Обводки',
+      duelsWon: 'Выигранные единоборства', tackles: 'Отборы', interceptions: 'Перехваты',
+      clearances: 'Выносы', saves: 'Сейвы', yellowCards: 'Жёлтые карточки', redCards: 'Красные карточки',
       unavailable: 'Недоступные игроки',
       noUnavailable: 'Provider не сообщил подтверждённые пропуски для этого матча.',
       playerDataNote: 'Собственный Player Rating не рассчитывается. Показываются только поля, которые вернул источник; отсутствие поля не трактуется как ноль.',
@@ -62,6 +59,7 @@
       noProbability: 'Вероятности победы и коэффициенты из неполных данных не рассчитываются.',
       loading: 'Проверяем provider-историю и статистику…',
       noProvider: 'Live sports provider не активирован: проверьте токен и разрешение на публикацию данных.',
+      providerLimited: 'Для Match Intelligence нужен Sportmonks с разрешёнными командными и индивидуальными статистическими данными. Текущий provider этого контракта не предоставляет.',
       noApi: 'Backend API не настроен для этой сборки.',
       noTeamRef: 'Для этой пары нет подтверждённых provider ID команд.',
       apiError: 'Историю не удалось загрузить. Текущие данные матча не изменены.',
@@ -109,14 +107,12 @@
       noPlayers: 'Підтверджені склади або індивідуальна статистика гравців у цій вибірці не опубліковані.',
       appearances: 'Матчі',
       starts: 'У старті',
-      minutes: 'Хвилини',
-      rating: 'Середній рейтинг',
-      goals: 'Голи',
-      assists: 'Асисти',
-      keyPasses: 'Ключові передачі',
-      shots: 'Удари',
-      tackles: 'Відбори',
-      interceptions: 'Перехоплення',
+      minutes: 'Хвилини', rating: 'Середній рейтинг', goals: 'Голи', assists: 'Асисти',
+      keyPasses: 'Ключові передачі', chancesCreated: 'Створені моменти', shots: 'Удари',
+      shotsOnTarget: 'Удари в площину', expectedGoals: 'Очікувані голи', expectedAssists: 'Очікувані асисти',
+      accuratePasses: 'Точні передачі', passAccuracy: 'Точність передач', dribbles: 'Обведення',
+      duelsWon: 'Виграні єдиноборства', tackles: 'Відбори', interceptions: 'Перехоплення',
+      clearances: 'Виноси', saves: 'Сейви', yellowCards: 'Жовті картки', redCards: 'Червоні картки',
       unavailable: 'Недоступні гравці',
       noUnavailable: 'Provider не повідомив підтверджені пропуски для цього матчу.',
       playerDataNote: 'Власний Player Rating не розраховується. Показуються лише поля, які повернуло джерело; відсутнє поле не трактується як нуль.',
@@ -128,6 +124,7 @@
       noProbability: 'Імовірності перемоги та коефіцієнти з неповних даних не розраховуються.',
       loading: 'Перевіряємо provider-історію та статистику…',
       noProvider: 'Live sports provider не активовано: перевірте токен і дозвіл на публікацію даних.',
+      providerLimited: 'Для Match Intelligence потрібен Sportmonks із дозволеною командною та індивідуальною статистикою. Поточний provider не надає цей контракт даних.',
       noApi: 'Backend API не налаштовано для цієї збірки.',
       noTeamRef: 'Для цієї пари немає підтверджених provider ID команд.',
       apiError: 'Не вдалося завантажити історію. Поточні дані матчу не змінено.',
@@ -175,14 +172,12 @@
       noPlayers: 'Verified lineups or individual player statistics have not been published in this sample.',
       appearances: 'Apps',
       starts: 'Starts',
-      minutes: 'Minutes',
-      rating: 'Average rating',
-      goals: 'Goals',
-      assists: 'Assists',
-      keyPasses: 'Key passes',
-      shots: 'Shots',
-      tackles: 'Tackles',
-      interceptions: 'Interceptions',
+      minutes: 'Minutes', rating: 'Average rating', goals: 'Goals', assists: 'Assists',
+      keyPasses: 'Key passes', chancesCreated: 'Chances created', shots: 'Shots',
+      shotsOnTarget: 'Shots on target', expectedGoals: 'Expected goals', expectedAssists: 'Expected assists',
+      accuratePasses: 'Accurate passes', passAccuracy: 'Pass accuracy', dribbles: 'Dribbles',
+      duelsWon: 'Duels won', tackles: 'Tackles', interceptions: 'Interceptions',
+      clearances: 'Clearances', saves: 'Saves', yellowCards: 'Yellow cards', redCards: 'Red cards',
       unavailable: 'Unavailable players',
       noUnavailable: 'The provider has not reported verified absences for this fixture.',
       playerDataNote: 'No proprietary Player Rating is calculated. Only fields returned by the source are displayed; missing fields are not treated as zero.',
@@ -194,6 +189,7 @@
       noProbability: 'Win probabilities and odds are not calculated from incomplete evidence.',
       loading: 'Checking provider history and statistics…',
       noProvider: 'The live sports provider is not active. Check the token and publication-rights approval.',
+      providerLimited: 'Match Intelligence currently requires Sportmonks with approved team and player statistics. The configured provider does not expose this data contract.',
       noApi: 'The backend API is not configured for this build.',
       noTeamRef: 'This fixture has no verified provider team IDs.',
       apiError: 'History could not be loaded. Current match data has not been changed.',
@@ -387,12 +383,24 @@
     const matchers = [
       ['minutes', /\bminutes?\b|\btime played\b/],
       ['rating', /\brating\b|\baverage rating\b/],
+      ['expectedGoals', /\bxg\b|\bexpected goals?\b/],
+      ['expectedAssists', /\bxa\b|\bexpected assists?\b/],
+      ['shotsOnTarget', /\bshots? on target\b|\bshots? on goal\b/],
+      ['keyPasses', /\bkey passes?\b/],
+      ['chancesCreated', /\bchances created\b/],
+      ['accuratePasses', /\baccurate passes?\b|\bcompleted passes?\b/],
+      ['passAccuracy', /\bpass accuracy\b|\bpass completion\b/],
+      ['dribbles', /\bsuccessful dribbles?\b|\bdribbles?\b/],
+      ['duelsWon', /\bduels? won\b|\bwon duels?\b/],
+      ['tackles', /\btackles?\b/],
+      ['interceptions', /\binterceptions?\b/],
+      ['clearances', /\bclearances?\b/],
+      ['saves', /\bsaves?\b/],
+      ['yellowCards', /\byellow cards?\b/],
+      ['redCards', /\bred cards?\b/],
       ['goals', /\bgoals?\b/],
       ['assists', /\bassists?\b/],
-      ['keyPasses', /\bkey passes?\b/],
-      ['shots', /\bshots?( total)?\b/],
-      ['tackles', /\btackles?\b/],
-      ['interceptions', /\binterceptions?\b/]
+      ['shots', /\bshots?( total)?\b/]
     ];
     for (const matcher of matchers) if (matcher[1].test(key)) return { metric: matcher[0], value };
     return null;
@@ -453,39 +461,51 @@
     return N.i18n && N.i18n.formatDate ? N.i18n.formatDate(date, { dateStyle: 'medium' }) : date.toLocaleDateString();
   }
 
-  function getHistoryWindow() {
-    const now = new Date();
-    const end = now.toISOString().slice(0, 10);
-    const start = new Date(now.getTime() - (WINDOW_DAYS - 1) * 86400000).toISOString().slice(0, 10);
+  function getHistoryWindow(referenceDate) {
+    const anchor = dateValue(referenceDate) || Date.now();
+    const end = new Date(anchor).toISOString().slice(0, 10);
+    const start = new Date(anchor - (WINDOW_DAYS - 1) * 86400000).toISOString().slice(0, 10);
     return { dateFrom: start, dateTo: end };
   }
 
-  async function loadHistory() {
-    if (historyCache && Date.now() - historyCacheAt < CACHE_TTL_MS) return historyCache;
-    if (historyInFlight) return historyInFlight;
-    historyInFlight = (async () => {
+  async function loadHistory(referenceDate, force) {
+    const range = getHistoryWindow(referenceDate);
+    const cacheKey = range.dateFrom + '|' + range.dateTo;
+    const cached = historyCache.get(cacheKey);
+    if (!force && cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.value;
+    if (historyInFlight.has(cacheKey)) return historyInFlight.get(cacheKey);
+    const pending = (async () => {
       if (!N.api || typeof N.api.configured !== 'function' || !N.api.configured()) {
-        return { status: 'no-api', matches: [], generatedAt: null };
+        return { status: 'no-api', matches: [], generatedAt: null, range: range };
       }
       const health = await N.api.health();
       if (!health || !health.integrations || !health.integrations.sports) {
-        return { status: 'provider-off', matches: [], generatedAt: health && health.time || null };
+        return { status: 'provider-off', matches: [], generatedAt: health && health.time || null, range: range };
       }
-      const response = await N.api.matches(getHistoryWindow());
+      const provider = String(health.integrations.sportsProvider || '').toLowerCase();
+      if (provider !== 'sportmonks') {
+        return { status: 'provider-limited', matches: [], generatedAt: health.time || null, source: provider, range: range };
+      }
+      const response = await N.api.matches(range);
       const rows = Array.isArray(response && response.data) ? response.data.map(providerMatch) : [];
       const matches = rows.filter(row => approved(row.provenance));
       return {
         status: matches.length ? 'ready' : 'empty',
         matches: matches,
         generatedAt: response && response.generatedAt || new Date().toISOString(),
-        source: response && response.source || health.integrations.sportsProvider || 'provider'
+        source: response && response.source || provider,
+        range: range
       };
     })().catch(error => ({
-      status: 'error', matches: [], generatedAt: null, errorCode: error && (error.code || error.message) || 'API_ERROR'
-    })).finally(() => { historyInFlight = null; });
-    historyCache = await historyInFlight;
-    historyCacheAt = Date.now();
-    return historyCache;
+      status: 'error', matches: [], generatedAt: null, errorCode: error && (error.code || error.message) || 'API_ERROR',
+      range: range
+    }));
+    historyInFlight.set(cacheKey, pending);
+    const value = await pending;
+    historyInFlight.delete(cacheKey);
+    historyCache.set(cacheKey, { value: value, at: Date.now() });
+    if (historyCache.size > 8) historyCache.delete(historyCache.keys().next().value);
+    return value;
   }
 
   function emptyState(text) {
@@ -533,7 +553,8 @@
     if (!form.count) return '<article class="v69-team-form"><h4>' + escape(form.teamName) + '</h4>' +
       emptyState(t('noForm')) + '</article>';
     return '<article class="v69-team-form"><header><div><p class="v69-eyebrow">' + escape(t('window')) +
-      '</p><h4>' + escape(form.teamName) + '</h4></div><strong>' + escape(form.record) + '</strong></header>' +
+      '</p><h4>' + escape(form.teamName) + '</h4></div><strong>' + escape(form.record) + ' · ' +
+      escape(fmt(form.pointsPerGame, 2)) + ' PPG</strong></header>' +
       '<div class="v69-form-list">' + form.games.map(game => {
         const opponent = game.opponentForm;
         const opponentLabel = opponent.ppg == null
@@ -562,9 +583,14 @@
 
   function renderPlayerCard(player) {
     const labels = [
-      ['minutes', 'minutes'], ['rating', 'rating'], ['goals', 'goals'],
-      ['assists', 'assists'], ['keyPasses', 'keyPasses'], ['shots', 'shots'],
-      ['tackles', 'tackles'], ['interceptions', 'interceptions']
+      ['minutes', 'minutes'], ['rating', 'rating'], ['goals', 'goals'], ['assists', 'assists'],
+      ['expectedGoals', 'expectedGoals'], ['expectedAssists', 'expectedAssists'],
+      ['keyPasses', 'keyPasses'], ['chancesCreated', 'chancesCreated'],
+      ['shotsOnTarget', 'shotsOnTarget'], ['shots', 'shots'],
+      ['accuratePasses', 'accuratePasses'], ['passAccuracy', 'passAccuracy'],
+      ['dribbles', 'dribbles'], ['duelsWon', 'duelsWon'], ['tackles', 'tackles'],
+      ['interceptions', 'interceptions'], ['clearances', 'clearances'], ['saves', 'saves'],
+      ['yellowCards', 'yellowCards'], ['redCards', 'redCards']
     ];
     const stats = labels.filter(item => player.metrics[item[0]] != null);
     return '<article class="v69-player"><div class="v69-player-heading"><div class="v69-player-initial">' +
@@ -629,14 +655,21 @@
     if (history.status !== 'ready') {
       const message = history.status === 'no-api' ? t('noApi')
         : history.status === 'provider-off' ? t('noProvider')
+        : history.status === 'provider-limited' ? t('providerLimited')
         : history.status === 'error' ? t('apiError')
         : t('noForm');
       return emptyState(message) + '<p class="v69-note">' + escape(t('verifiedOnly')) + '</p>';
     }
-    if (state.tab === 'form') return renderForm(state.match, history);
-    if (state.tab === 'players') return renderPlayers(state.match, history);
+    const kickoff = dateValue(state.match.startsAt);
+    const eligible = history.matches.filter(item => {
+      const startsAt = dateValue(item.startsAt);
+      return item.id !== state.match.id && startsAt !== null && (kickoff === null || startsAt < kickoff);
+    });
+    const asOfHistory = Object.assign({}, history, { matches: eligible });
+    if (state.tab === 'form') return renderForm(state.match, asOfHistory);
+    if (state.tab === 'players') return renderPlayers(state.match, asOfHistory);
     if (state.tab === 'plan') return renderPlan(state.match);
-    return renderTeamComparison(state.match, history);
+    return renderTeamComparison(state.match, asOfHistory);
   }
 
   function renderPanel(state) {
@@ -655,9 +688,7 @@
   async function refresh(state) {
     state.history = null;
     renderPanel(state);
-    historyCache = null;
-    historyCacheAt = 0;
-    state.history = await loadHistory();
+    state.history = await loadHistory(state.match.startsAt, true);
     renderPanel(state);
   }
 
@@ -676,7 +707,7 @@
     const state = { host, match, tab: 'comparison', history: null };
     panelState.set(panel, state);
     renderPanel(state);
-    loadHistory().then(history => {
+    loadHistory(match.startsAt).then(history => {
       if (!host.isConnected) return;
       state.history = history;
       renderPanel(state);
