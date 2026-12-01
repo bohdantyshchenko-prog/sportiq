@@ -48,6 +48,9 @@
       accuratePasses: 'Точные передачи', passAccuracy: 'Точность передач', dribbles: 'Обводки',
       duelsWon: 'Выигранные единоборства', tackles: 'Отборы', interceptions: 'Перехваты',
       clearances: 'Выносы', saves: 'Сейвы', yellowCards: 'Жёлтые карточки', redCards: 'Красные карточки',
+      aerialDuelsWon: 'Выигранные верховые дуэли', groundDuelsWon: 'Выигранные единоборства внизу',
+      blocks: 'Блоки', recoveries: 'Возвраты мяча', defensiveActions: 'Оборонительные действия',
+      passes: 'Передачи', crosses: 'Навесы', longBalls: 'Длинные передачи', fouls: 'Фолы', offsides: 'Офсайды',
       unavailable: 'Недоступные игроки',
       noUnavailable: 'Provider не сообщил подтверждённые пропуски для этого матча.',
       playerDataNote: 'Собственный Player Rating не рассчитывается. Показываются только поля, которые вернул источник; отсутствие поля не трактуется как ноль.',
@@ -113,6 +116,9 @@
       accuratePasses: 'Точні передачі', passAccuracy: 'Точність передач', dribbles: 'Обведення',
       duelsWon: 'Виграні єдиноборства', tackles: 'Відбори', interceptions: 'Перехоплення',
       clearances: 'Виноси', saves: 'Сейви', yellowCards: 'Жовті картки', redCards: 'Червоні картки',
+      aerialDuelsWon: 'Виграні верхові дуелі', groundDuelsWon: 'Виграні єдиноборства внизу',
+      blocks: 'Блокування', recoveries: 'Повернення м’яча', defensiveActions: 'Оборонні дії',
+      passes: 'Передачі', crosses: 'Навіси', longBalls: 'Довгі передачі', fouls: 'Фоли', offsides: 'Поза грою',
       unavailable: 'Недоступні гравці',
       noUnavailable: 'Provider не повідомив підтверджені пропуски для цього матчу.',
       playerDataNote: 'Власний Player Rating не розраховується. Показуються лише поля, які повернуло джерело; відсутнє поле не трактується як нуль.',
@@ -178,6 +184,9 @@
       accuratePasses: 'Accurate passes', passAccuracy: 'Pass accuracy', dribbles: 'Dribbles',
       duelsWon: 'Duels won', tackles: 'Tackles', interceptions: 'Interceptions',
       clearances: 'Clearances', saves: 'Saves', yellowCards: 'Yellow cards', redCards: 'Red cards',
+      aerialDuelsWon: 'Aerial duels won', groundDuelsWon: 'Ground duels won',
+      blocks: 'Blocks', recoveries: 'Ball recoveries', defensiveActions: 'Defensive actions',
+      passes: 'Passes', crosses: 'Crosses', longBalls: 'Long balls', fouls: 'Fouls', offsides: 'Offsides',
       unavailable: 'Unavailable players',
       noUnavailable: 'The provider has not reported verified absences for this fixture.',
       playerDataNote: 'No proprietary Player Rating is calculated. Only fields returned by the source are displayed; missing fields are not treated as zero.',
@@ -285,10 +294,13 @@
     return { isHome, scored, conceded, result: scored > conceded ? 'W' : scored < conceded ? 'L' : 'D' };
   }
 
-  function buildCompetitionRecords(matches, excludedMatchId) {
+  function buildCompetitionRecords(matches, excludedMatchId, beforeDate) {
     const records = new Map();
+    const cutoff = dateValue(beforeDate);
     for (const match of matches) {
-      if (!isCompleted(match) || match.id === excludedMatchId) continue;
+      const matchTime = dateValue(match.startsAt);
+      if (!isCompleted(match) || match.id === excludedMatchId ||
+          matchTime === null || (cutoff !== null && matchTime >= cutoff)) continue;
       const competition = String(match.competitionId || '');
       for (const side of ['home', 'away']) {
         const id = sideId(match, side);
@@ -305,9 +317,14 @@
     return records;
   }
 
-  function contextualForm(matches, id, teamName) {
-    const rows = matches.filter(match => isCompleted(match) &&
-      (sideId(match, 'home') === id || sideId(match, 'away') === id))
+  function contextualForm(matches, id, teamName, referenceDate) {
+    const cutoff = dateValue(referenceDate);
+    const rows = matches.filter(match => {
+      const matchTime = dateValue(match.startsAt);
+      return isCompleted(match) && matchTime !== null &&
+        (cutoff === null || matchTime < cutoff) &&
+        (sideId(match, 'home') === id || sideId(match, 'away') === id);
+    })
       .sort((a, b) => (dateValue(b.startsAt) || 0) - (dateValue(a.startsAt) || 0))
       .slice(0, FORM_LIMIT);
     const summary = { W: 0, D: 0, L: 0, points: 0 };
@@ -318,7 +335,7 @@
       summary.points += own.result === 'W' ? 3 : own.result === 'D' ? 1 : 0;
       const opponent = own.isHome ? match.awayTeamRef : match.homeTeamRef;
       const opponentId = teamId(opponent);
-      const records = buildCompetitionRecords(matches, match.id);
+      const records = buildCompetitionRecords(matches, match.id, match.startsAt);
       const opponentRecord = records.get(opponentId + '|' + String(match.competitionId || '')) || { games: 0, points: 0 };
       const opponentPpg = opponentRecord.games >= 3 ? opponentRecord.points / opponentRecord.games : null;
       const olderMatch = rows[index + 1];
@@ -350,10 +367,14 @@
     return String(stat.code || stat.typeId || stat.developerName || stat.name || '').trim().toLowerCase();
   }
 
-  function aggregateTeamStatistics(matches, id, competitionId) {
+  function aggregateTeamStatistics(matches, id, competitionId, beforeDate) {
     const groups = new Map();
+    const cutoff = dateValue(beforeDate);
     for (const match of matches) {
-      if (!isCompleted(match) || String(match.competitionId || '') !== String(competitionId || '')) continue;
+      const matchTime = dateValue(match.startsAt);
+      if (!isCompleted(match) || matchTime === null ||
+          (cutoff !== null && matchTime >= cutoff) ||
+          String(match.competitionId || '') !== String(competitionId || '')) continue;
       for (const stat of match.teamStatistics || []) {
         if (String(stat.participantId || '') !== id || !approved(stat.provenance)) continue;
         const numeric = safeNumber(stat.value);
@@ -391,10 +412,20 @@
       ['accuratePasses', /\baccurate passes?\b|\bcompleted passes?\b/],
       ['passAccuracy', /\bpass accuracy\b|\bpass completion\b/],
       ['dribbles', /\bsuccessful dribbles?\b|\bdribbles?\b/],
+      ['aerialDuelsWon', /\baerial duels? won\b|\bwon aerial duels?\b/],
+      ['groundDuelsWon', /\bground duels? won\b|\bwon ground duels?\b/],
       ['duelsWon', /\bduels? won\b|\bwon duels?\b/],
       ['tackles', /\btackles?\b/],
       ['interceptions', /\binterceptions?\b/],
+      ['blocks', /\bblocks?\b/],
+      ['recoveries', /\bball recoveries\b|\brecoveries\b/],
+      ['defensiveActions', /\bdefensive actions\b/],
       ['clearances', /\bclearances?\b/],
+      ['passes', /\bpasses?\b/],
+      ['crosses', /\bcrosses?\b/],
+      ['longBalls', /\blong balls?\b/],
+      ['fouls', /\bfouls?\b/],
+      ['offsides', /\boffsides?\b/],
       ['saves', /\bsaves?\b/],
       ['yellowCards', /\byellow cards?\b/],
       ['redCards', /\bred cards?\b/],
@@ -406,9 +437,14 @@
     return null;
   }
 
-  function aggregatePlayers(matches, id) {
-    const rows = matches.filter(match => isCompleted(match) &&
-      (sideId(match, 'home') === id || sideId(match, 'away') === id))
+  function aggregatePlayers(matches, id, beforeDate) {
+    const cutoff = dateValue(beforeDate);
+    const rows = matches.filter(match => {
+      const matchTime = dateValue(match.startsAt);
+      return isCompleted(match) && matchTime !== null &&
+        (cutoff === null || matchTime < cutoff) &&
+        (sideId(match, 'home') === id || sideId(match, 'away') === id);
+    })
       .sort((a, b) => (dateValue(b.startsAt) || 0) - (dateValue(a.startsAt) || 0))
       .slice(0, FORM_LIMIT);
     const players = new Map();
@@ -440,7 +476,7 @@
       const metrics = {};
       for (const key of Object.keys(player.metrics)) {
         const aggregate = player.metrics[key];
-        metrics[key] = key === 'rating' ? aggregate.sum / aggregate.count : aggregate.sum;
+        metrics[key] = key === 'rating' || key === 'passAccuracy' ? aggregate.sum / aggregate.count : aggregate.sum;
       }
       return {
         id: player.id, name: player.name, position: player.position,
@@ -517,8 +553,8 @@
     const awayId = teamId(match.awayTeamRef);
     if (!homeId || !awayId) return emptyState(t('noTeamRef'));
     const competitionId = match.competitionId || match.competitionRefId || get(match, 'competitionRef.id', '');
-    const home = aggregateTeamStatistics(history.matches, homeId, competitionId);
-    const away = aggregateTeamStatistics(history.matches, awayId, competitionId);
+    const home = aggregateTeamStatistics(history.matches, homeId, competitionId, match.startsAt);
+    const away = aggregateTeamStatistics(history.matches, awayId, competitionId, match.startsAt);
     const awayByKey = new Map(away.map(item => [item.key, item]));
     const rows = home.filter(item => awayByKey.has(item.key))
       .map(item => ({ home: item, away: awayByKey.get(item.key) }))
@@ -572,8 +608,8 @@
   }
 
   function renderForm(match, history) {
-    const home = contextualForm(history.matches, teamId(match.homeTeamRef), match.home);
-    const away = contextualForm(history.matches, teamId(match.awayTeamRef), match.away);
+    const home = contextualForm(history.matches, teamId(match.homeTeamRef), match.home, match.startsAt);
+    const away = contextualForm(history.matches, teamId(match.awayTeamRef), match.away, match.startsAt);
     if (!home.count && !away.count) return emptyState(t('noForm'));
     return '<div class="v69-content-head"><div><p class="v69-eyebrow">' + escape(t('window')) +
       '</p><h4>' + escape(t('form')) + '</h4></div></div>' +
@@ -588,8 +624,11 @@
       ['keyPasses', 'keyPasses'], ['chancesCreated', 'chancesCreated'],
       ['shotsOnTarget', 'shotsOnTarget'], ['shots', 'shots'],
       ['accuratePasses', 'accuratePasses'], ['passAccuracy', 'passAccuracy'],
-      ['dribbles', 'dribbles'], ['duelsWon', 'duelsWon'], ['tackles', 'tackles'],
-      ['interceptions', 'interceptions'], ['clearances', 'clearances'], ['saves', 'saves'],
+      ['dribbles', 'dribbles'], ['aerialDuelsWon', 'aerialDuelsWon'], ['groundDuelsWon', 'groundDuelsWon'],
+      ['duelsWon', 'duelsWon'], ['tackles', 'tackles'], ['interceptions', 'interceptions'],
+      ['blocks', 'blocks'], ['recoveries', 'recoveries'], ['defensiveActions', 'defensiveActions'],
+      ['clearances', 'clearances'], ['passes', 'passes'], ['crosses', 'crosses'], ['longBalls', 'longBalls'],
+      ['fouls', 'fouls'], ['offsides', 'offsides'], ['saves', 'saves'],
       ['yellowCards', 'yellowCards'], ['redCards', 'redCards']
     ];
     const stats = labels.filter(item => player.metrics[item[0]] != null);
@@ -608,8 +647,8 @@
     const homeId = teamId(match.homeTeamRef);
     const awayId = teamId(match.awayTeamRef);
     if (!homeId || !awayId) return emptyState(t('noTeamRef'));
-    const home = aggregatePlayers(history.matches, homeId);
-    const away = aggregatePlayers(history.matches, awayId);
+    const home = aggregatePlayers(history.matches, homeId, match.startsAt);
+    const away = aggregatePlayers(history.matches, awayId, match.startsAt);
     const unavailable = (match.unavailablePlayers || []).filter(item => approved(item.provenance));
     if (!home.length && !away.length && !unavailable.length) return emptyState(t('noPlayers'));
     const homeCards = home.slice(0, 8).map(renderPlayerCard).join('');
