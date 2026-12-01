@@ -27,7 +27,7 @@ Match Lab is an evidence-driven extension inside the existing Match Detail overl
 
 Sportmonks lineup details records are normalized as individual player statistics, preserving provider type ID, code, developer name, group, raw value, provider record ID, retrieval time and license provenance.
 
-The UI aggregates the fields the provider actually supplies: minutes, provider rating, goals, assists, expected goals/assists, key passes, chances created, shots/on target, accurate passes/pass accuracy, dribbles, duels won, tackles, interceptions, clearances, goalkeeper saves and cards. Metrics are capability-driven; minutes and counting statistics are summed across appearances while source rating is averaged. Unknown fields remain absent rather than being converted to zero. No proprietary player ranking is created.
+The UI aggregates the fields the provider actually supplies: minutes, provider rating, goals, assists, expected goals/assists, key passes, chances created, shots/on target, accurate passes/pass accuracy, dribbles, duels won, tackles, interceptions, clearances, goalkeeper saves and cards. Metrics are capability-driven; minutes and counting statistics are summed across appearances while source rating and pass accuracy are averaged. Every displayed metric includes its own observed sample count (for example, n=4/5). Unknown fields remain absent rather than being converted to zero. No proprietary player ranking is created.
 
 ### 4. Game Plan
 
