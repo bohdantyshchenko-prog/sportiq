@@ -164,7 +164,7 @@ const currentScore = (scores: Dict[], participantId: string, location: 'home' | 
   return null;
 };
 export function normalizeSportmonksFixture(value: unknown, options: {
-  retrievedAt?: Date; publicationApproved: boolean; sourceBaseUrl?: string;
+  retrievedAt?: Date; publicationApproved: boolean; sourceBaseUrl?: string; sourceUrl?: string;
 }): NormalizedSportsFixture | null {
   const fixture = object(value);
   const matchId = stringValue(fixture.id);
@@ -177,7 +177,7 @@ export function normalizeSportmonksFixture(value: unknown, options: {
   if (!matchId || !startsAt || !homeTeam || !awayTeam) return null;
   const retrievedAt = (options.retrievedAt ?? new Date()).toISOString();
   const sourceBase = (options.sourceBaseUrl ?? 'https://api.sportmonks.com/v3/football').replace(/\/$/, '');
-  const source = sourceBase + '/fixtures/' + matchId;
+  const source = options.sourceUrl || sourceBase + '/fixtures/' + matchId;
   const provenance: NormalizedTimelineEvent['provenance'] = {
     mode: 'provider', providerKey: 'sportmonks', providerRecordId: matchId, source, retrievedAt,
     verified: true, licenseReviewStatus: options.publicationApproved ? 'approved' : 'pending'
@@ -211,7 +211,7 @@ export function normalizeSportmonksFixture(value: unknown, options: {
       description: [player, relatedPlayer, result].filter(Boolean).join(' · '),
       type: stringValue(type.name) ?? stringValue(event.type_name),
       source: 'Sportmonks', retrievedAt,
-      provenance: { ...provenance, providerRecordId: matchId + ':event:' + id, source: source + '/events' }
+      provenance: { ...provenance, providerRecordId: matchId + ':event:' + id, source }
     }];
   });
 
@@ -236,7 +236,7 @@ export function normalizeSportmonksFixture(value: unknown, options: {
       provenance: {
         ...provenance,
         providerRecordId: matchId + ':lineup:' + recordId,
-        source: source + '/lineups'
+        source
       }
     }];
   });
@@ -260,7 +260,7 @@ export function normalizeSportmonksFixture(value: unknown, options: {
       provenance: {
         ...provenance,
         providerRecordId: matchId + ':sidelined:' + recordId,
-        source: source + '/sidelined'
+        source
       }
     }];
   });
@@ -290,7 +290,7 @@ export function normalizeSportmonksFixture(value: unknown, options: {
       provenance: {
         ...provenance,
         providerRecordId: matchId + ':statistics:' + recordId,
-        source: source + '/statistics'
+        source
       }
     }];
   });
