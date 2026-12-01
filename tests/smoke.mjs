@@ -161,7 +161,7 @@ for (const token of [
   'deleteMyData()',
   'Sports Memory'
 ]) assert.ok(prelaunch.includes(token), `prelaunch missing ${token}`);
-assert.ok(prelaunch.includes('existing.hidden = false') && prelaunch.includes("document.body.classList.add('identity-locked')"), 'forced sign-in gate must reopen an existing hidden gate after sign-out');
+assert.ok(prelaunch.includes('if (existing && force) existing.remove()') && prelaunch.includes("wrapper.setAttribute('aria-hidden', 'false')"), 'forced sign-in must recreate a clean visible identity gate after sign-out');
 assert.ok(!prelaunch.includes("matches:(N.matches"), 'client must not synchronize shared match records');
 assert.ok(prelaunchCss.includes('.identity-gate') && prelaunchCss.includes('.prelaunch-profile'));
 assert.ok(prelaunchCss.includes('#identityGate') && prelaunchCss.includes('pointer-events: none'), 'identity gate host must have a measurable viewport for cross-browser visibility checks');
