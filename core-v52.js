@@ -10,7 +10,7 @@
   N.config = {
     version: '6.9.0', schemaVersion: 7, storageKey: 'noviq-v5.2-state', backupKey: 'noviq-v5.2-backup',
     legacyKeys: ['noviq-v5.1-state','noviq-v5-state','noviq-v4.1-state','noviq-v4-state','noviq-v3.3-state'],
-    provider: 'VELQOR Curated Intelligence Pack', buildDate: '2026-08-04'
+    provider: 'VELQOR Curated Intelligence Pack', buildDate: '2026-12-01'
   };
 
   N.copy = {
