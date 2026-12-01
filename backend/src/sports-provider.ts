@@ -3,6 +3,19 @@ export interface NormalizedTeam { id: string; provider: ProviderKey; providerTea
 export interface NormalizedVenue { id: string; provider: ProviderKey; providerVenueId: string; name: string; city: string | null; country: string | null; countryCode: string | null; address: string | null; latitude: number | null; longitude: number | null; capacity: number | null; surface: string | null; imageUrl: string | null; coordinatesSource: string | null; }
 export interface NormalizedCompetition { id: string; provider: ProviderKey; providerCompetitionId: string; name: string; country: string | null; countryCode: string | null; logoUrl: string | null; }
 export interface NormalizedTimelineEvent { id: string; phase: 'live'; minute: number | null; title: string; description: string; type: string | null; source: string; retrievedAt: string; provenance: { mode: 'provider'; providerKey: ProviderKey; providerRecordId: string; source: string; retrievedAt: string; verified: true; licenseReviewStatus: 'approved' | 'pending'; }; }
+export interface NormalizedPlayerStatistic {
+  providerRecordId: string;
+  typeId: string | null;
+  code: string | null;
+  developerName: string | null;
+  name: string;
+  group: string | null;
+  value: string | number | boolean | null;
+  source: string;
+  retrievedAt: string;
+  provenance: NormalizedTimelineEvent['provenance'];
+}
+
 export interface NormalizedLineupPlayer {
   providerRecordId: string;
   teamId: string;
@@ -13,6 +26,7 @@ export interface NormalizedLineupPlayer {
   formationField: string | null;
   formationPosition: number | null;
   role: string | null;
+  statistics: NormalizedPlayerStatistic[];
   source: string;
   retrievedAt: string;
   provenance: NormalizedTimelineEvent['provenance'];
@@ -36,6 +50,9 @@ export interface NormalizedTeamStatistic {
   participantId: string;
   participantName: string;
   typeId: string | null;
+  code: string | null;
+  developerName: string | null;
+  group: string | null;
   name: string;
   value: string | number | boolean | null;
   source: string;
@@ -221,6 +238,30 @@ export function normalizeSportmonksFixture(value: unknown, options: {
     if (!teamId) return [];
     const playerId = stringValue(row.player_id ?? player.id);
     const recordId = stringValue(row.id) ?? (teamId + ':' + (playerId ?? 'unknown'));
+    const playerStatistics: NormalizedPlayerStatistic[] = array(row.details).flatMap(detail => {
+      const statisticType = object(detail.type);
+      const data = object(detail.data);
+      const typeId = stringValue(detail.type_id ?? statisticType.id);
+      const name = stringValue(statisticType.name) ?? stringValue(detail.name);
+      if (!name) return [];
+      const rawValue = data.value ?? detail.value;
+      const value = typeof rawValue === 'string' || typeof rawValue === 'number' || typeof rawValue === 'boolean'
+        ? rawValue : null;
+      const statisticRecordId = stringValue(detail.id) ?? (typeId ?? name);
+      const providerRecordId = matchId + ':lineup:' + recordId + ':stat:' + statisticRecordId;
+      return [{
+        providerRecordId,
+        typeId,
+        code: stringValue(statisticType.code),
+        developerName: stringValue(statisticType.developer_name),
+        name,
+        group: stringValue(statisticType.stat_group ?? statisticType.group),
+        value,
+        source: 'Sportmonks',
+        retrievedAt,
+        provenance: { ...provenance, providerRecordId, source }
+      }];
+    });
     return [{
       providerRecordId: matchId + ':lineup:' + recordId,
       teamId,
@@ -231,6 +272,7 @@ export function normalizeSportmonksFixture(value: unknown, options: {
       formationField: stringValue(row.formation_field),
       formationPosition: numberValue(row.formation_position),
       role: stringValue(object(row.type).name) ?? stringValue(row.type_name),
+      statistics: playerStatistics,
       source: 'Sportmonks',
       retrievedAt,
       provenance: {
@@ -283,6 +325,9 @@ export function normalizeSportmonksFixture(value: unknown, options: {
       participantId,
       participantName,
       typeId,
+      code: stringValue(statisticType.code),
+      developerName: stringValue(statisticType.developer_name),
+      group: stringValue(statisticType.stat_group ?? statisticType.group),
       name,
       value,
       source: 'Sportmonks',

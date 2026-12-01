@@ -21,7 +21,16 @@ describe('Sportmonks fixture normalization', () => {
     enriched.lineups = [{
       id: 400, team_id: 10, player_id: 101, jersey_number: 9,
       formation_position: 10, player: { id: 101, display_name: 'Example Starter' },
-      type: { name: 'Starting XI' }
+      type: { name: 'Starting XI' },
+      details: [{
+        id: 701, type_id: 17,
+        type: { id: 17, name: 'Minutes Played', code: 'minutes', developer_name: 'MINUTES_PLAYED', stat_group: 'overall' },
+        data: { value: 85 }
+      }, {
+        id: 702, type_id: 118,
+        type: { id: 118, name: 'Rating', code: 'rating', developer_name: 'RATING', stat_group: 'overall' },
+        value: 7.8
+      }]
     }];
     enriched.sidelined = [{
       id: 500, team_id: 10, player_id: 102,
@@ -29,13 +38,22 @@ describe('Sportmonks fixture normalization', () => {
       sidelined: { name: 'Injury' }, description: 'Muscle injury', end_date: '2026-12-10'
     }];
     enriched.statistics = [{
-      id: 600, participant_id: 10, type: { id: 1, name: 'Ball Possession' }, data: { value: 57 }
+      id: 600, participant_id: 10,
+      type: { id: 1, name: 'Ball Possession', code: 'ball-possession', developer_name: 'BALL_POSSESSION', stat_group: 'overall' },
+      data: { value: 57 }
     }];
     const result = normalizeSportmonksFixture(enriched, { publicationApproved: true });
     expect(result?.lineups[0]?.playerName).toBe('Example Starter');
     expect(result?.lineups[0]?.provenance.licenseReviewStatus).toBe('approved');
+    expect(result?.lineups[0]?.statistics).toHaveLength(2);
+    expect(result?.lineups[0]?.statistics[0]?.code).toBe('minutes');
+    expect(result?.lineups[0]?.statistics[0]?.value).toBe(85);
+    expect(result?.lineups[0]?.statistics[0]?.provenance.licenseReviewStatus).toBe('approved');
+    expect(result?.lineups[0]?.statistics[1]?.value).toBe(7.8);
     expect(result?.unavailablePlayers[0]?.reason).toBe('Muscle injury');
     expect(result?.teamStatistics[0]?.value).toBe(57);
+    expect(result?.teamStatistics[0]?.code).toBe('ball-possession');
+    expect(result?.teamStatistics[0]?.group).toBe('overall');
     expect(result?.teamStatistics[0]?.participantName).toBe('Dnipro City');
     expect(result?.homeScore).toBe(1);
   });

@@ -17,7 +17,19 @@ The product is being developed as a 12-month, gated programme. The sequence prio
 - [Localization and BCP-47 extension guide](docs/LOCALIZATION_GUIDE.md)
 
 
-VELQOR 6.7 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
+VELQOR 6.9 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
+
+## Release 6.9 — Match Intelligence
+
+Match Lab adds four evidence-aware views inside Match Detail: team comparison, contextual form, Player Intelligence and conditional Game Plan scenarios. It reuses the 6.7 evidence engine and the 6.8 Sportmonks/Football-Data provider adapter.
+
+- Team comparison averages matching team-statistic identifiers within the selected competition and shows sample counts.
+- Contextual form uses completed, provider-approved matches in a 31-day window anchored to the selected kickoff; the selected fixture and every later kickoff are excluded. Opponent PPG uses only results already available before that historical meeting in the same competition.
+- Player Intelligence aggregates actual lineup-detail fields such as minutes, provider rating, goals, assists, xG/xA, key passes, passing, shots, duels and defensive actions. Each displayed metric exposes its own observed sample count; missing fields remain absent and no proprietary player score is invented.
+- All records require provider provenance, a retrieved timestamp and approved publication rights. If the provider or rights gate is inactive, Match Lab shows an explicit unavailable state.
+- No win probabilities, betting odds or proprietary Player Rating are generated from incomplete evidence.
+
+See [Match Intelligence 6.9 implementation notes](docs/MATCH_INTELLIGENCE_V69.md).
 
 Bundled fixtures and signals are curated demonstration content. They are clearly labeled as demo data and must not be presented as live scores, current schedules or verified sports reporting. The local AI rules engine challenges evidence, confidence and alternative scenarios; it does not present predictions as facts.
 
@@ -38,7 +50,20 @@ Bundled fixtures and signals are curated demonstration content. They are clearly
 
 The 6.5–6.7 implementation adds evidence-gated factor scoring, confidence and uncertainty separation, conditional scenarios, and a phase-based match timeline. The 6.8 backend adds a Sportmonks fixture adapter, normalized Team/Venue/Competition entities, stadium coordinates, event provenance, provider-backed Match Center loading and explainable regional ranking. The frontend keeps curated demo fixtures when the provider is unavailable or the publication-rights gate is disabled. Provider events are rendered only with verified provenance; analyst notes remain local. The current bundled fixtures still have no connected provider or venue coordinates, so they do not produce live events or proximity-based venue recommendations. See [6.5–6.7 implementation notes](docs/VELQOR_6_5_TO_6_7_IMPLEMENTATION.md).
 
-Match Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
+Match Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. When external sports data is unavailable or publication rights are not approved, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
+
+## Match Intelligence 6.9
+
+Match Intelligence extends the verified Match Center detail view with four connected workflows:
+
+- **Team comparison:** averages only matching provider statistic types from the same competition as the selected fixture. Every metric shows its sample count; the app does not invent a composite team score.
+- **Contextual form:** last five completed fixtures in a 31-day window anchored to the selected match kickoff. It shows W-D-L, points per game, home/away context, rest interval and opponent points per game where at least three other same-competition results are available. The direct fixture is excluded from opponent context.
+- **Player Intelligence:** aggregates verified player-level records from provider lineups, including available minutes, provider rating, goals, assists, xG/xA, key passes, chances created, shots, passing, dribbles, duels, tackles, interceptions, clearances, saves and cards. Only fields returned by the provider are rendered; no proprietary Player Rating is fabricated.
+- **Game Plan:** reuses the existing Match Intelligence engine to show conditional scenarios, supporting triggers, invalidation conditions and missing evidence. It does not derive win probabilities or betting odds.
+
+**Provider boundary:** the current 6.9 Match Lab requires Sportmonks with explicit publication approval because this adapter supplies normalized team statistics, lineups and per-player lineups.details statistics. The football-data adapter does not yet satisfy this detailed-statistics contract; the UI explains that limitation instead of filling gaps with demo values. If the provider is disabled or rights are not approved, the Match Lab shows a clear unavailable state.
+
+All form and comparison history is scoped to matches before the selected fixture kickoff to prevent future-result leakage. The query window is limited to 31 days; opponent PPG is hidden when fewer than three comparable results are available. Provider coverage, league and field availability remain variable. See [Match Intelligence 6.9 data contract](docs/MATCH_INTELLIGENCE_V69.md) and [Sportmonks setup](docs/SPORTS_PROVIDER_SETUP.md).
 
 ## Foundation quality pass (6.7)
 
@@ -93,7 +118,9 @@ Open http://localhost:8080.
 
 ## Quality gates
 
-    node tests/smoke.mjs
+    npm test
+
+The test pipeline includes frontend smoke and bundle-budget gates, provider normalization and Match Intelligence 6.9 analytics tests, backend contract tests, and browser E2E journeys.
 
 The smoke test checks script and stylesheet wiring, offline cache coverage, runtime syntax, storage migration, cloud auth boundaries, and core product constraints. Pull-request workflows also cover screenshot and end-to-end checks when configured.
 

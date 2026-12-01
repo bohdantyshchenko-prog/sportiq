@@ -135,6 +135,11 @@ jobs:
           await page.locator('#matchList .mini-match:not([hidden])').click();
           await page.locator('.vmd-overlay').waitFor();
           await page.locator('.vx-pitch-section').waitFor();
+          await page.locator('.v69-matchlab').waitFor();
+          await page.locator('[data-v69-tab="form"]').click();
+          await page.locator('[data-v69-tab="players"]').click();
+          await page.locator('[data-v69-tab="plan"]').click();
+          await page.locator('[data-v69-tab="comparison"]').click();
           await page.locator('[data-vmd-close]').click();
 
           await page.locator('[data-nav="ai"]').click();
