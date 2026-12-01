@@ -158,9 +158,9 @@ const matches = [
 
   // Same date but after the selected kickoff, the selected fixture, and a later date
   // must not leak into pre-match form, player totals, or team comparisons.
-  fixture('same-day-later', '2026-11-22', 'team-a', 'opponent-7', 4, 0, {
+  Object.assign(fixture('same-day-later', '2026-11-22', 'team-a', 'opponent-7', 4, 0, {
     homePossession: 100, minutes: 90, rating: 10, goals: 4, xg: 4, player: true
-  }),
+  }), { startsAt: '2026-11-22T21:00:00.000Z' }),
   fixture('selected-fixture', '2026-11-22', 'team-a', 'opponent-6', 0, 0, {
     homePossession: 100, minutes: 90, rating: 10, goals: 4, xg: 4, player: true
   }),
