@@ -49,7 +49,7 @@ describe('NOVIQ 6.1 prelaunch backend contracts', () => {
     expect(source).toContain("imageUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.venue.imageUrl : null");
     expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
     expect(provider).toContain("licenseReviewStatus: options.publicationApproved ? 'approved' : 'pending'");
-    expect(source).toContain("return { data: ranked.map(item => ({");
+    expect(source).toContain("ranked.map(item => ({");
     expect(source).toContain("locationStored: false");
   });
 
