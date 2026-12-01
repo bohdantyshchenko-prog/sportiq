@@ -188,8 +188,9 @@
       const card = event.target.closest('[data-world-match]');
       if (!card) return;
       const id = card.dataset.worldMatch;
-      $('[data-action="match"][data-id="' + CSS.escape(id) + '"]')?.click()
-        || $('[data-nav="matches"]')?.click();
+      const target = $('[data-action="match"][data-id="' + CSS.escape(id) + '"]');
+      if (target) target.click();
+      else $('[data-nav="matches"]')?.click();
     });
   }
 
