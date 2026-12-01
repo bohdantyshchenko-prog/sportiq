@@ -30,6 +30,11 @@
     const today = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     const end = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
     try {
+      const health = await N.api.health();
+      if (!health?.integrations?.sports) {
+        N.matchesSource = 'demo-fallback';
+        return;
+      }
       const response = await N.api.matches({ dateFrom: today, dateTo: end });
       const rows = Array.isArray(response?.data) ? response.data : [];
       let liveRows = [];
