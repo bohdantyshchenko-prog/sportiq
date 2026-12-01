@@ -1,4 +1,4 @@
-name: NOVIQ Screenshot
+name: VELQOR World UI Screenshots
 
 on:
   pull_request:
@@ -35,26 +35,34 @@ jobs:
           done
           cat /tmp/velqor-server.log
           exit 1
-      - name: Capture real desktop and mobile product screens
+      - name: Capture authenticated product screens
         run: |
           node --input-type=module <<'EOF'
           import { chromium } from 'playwright';
-          const browser = await chromium.launch({ headless: true });
 
+          const browser = await chromium.launch({ headless: true });
           async function enterLocalPreview(page) {
             await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
             const localPreview = page.locator('[data-auth-local]');
             if (await localPreview.isVisible().catch(() => false)) {
               await localPreview.click();
-              await page.waitForTimeout(900);
+              await page.waitForTimeout(500);
             }
             await page.waitForSelector('main.app');
-            await page.waitForTimeout(1800);
-            await page.locator('.vw-hero-photo').waitFor({ state: 'attached' });
+            const start = page.getByTestId('start-onboarding');
+            if (await start.isVisible().catch(() => false)) {
+              await start.click();
+              const diagnostic = page.locator('[data-action="diagnostic"][data-value="70"]');
+              await diagnostic.waitFor({ state: 'visible' });
+              await diagnostic.click();
+              await page.locator('#modal').waitFor({ state: 'hidden' });
+            }
+            await page.locator('.vw-showcase').waitFor({ state: 'visible' });
             await page.waitForFunction(() => {
-              const img = document.querySelector('.vw-hero-photo');
-              return !img || img.complete;
-            }, null, { timeout: 12000 }).catch(() => {});
+              const image = document.querySelector('.vw-hero-photo');
+              return Boolean(image && image.complete && image.naturalWidth > 0);
+            }, null, { timeout: 20000 });
+            await page.waitForTimeout(700);
           }
 
           const mobile = await browser.newContext({
@@ -66,31 +74,34 @@ jobs:
           });
           const mobilePage = await mobile.newPage();
           await enterLocalPreview(mobilePage);
-          await mobilePage.screenshot({ path: 'velqor-mobile-home.png', fullPage: true });
+          await mobilePage.screenshot({ path: 'velqor-mobile-home-viewport.png' });
+          await mobilePage.screenshot({ path: 'velqor-mobile-home-full.png', fullPage: true });
           await mobilePage.locator('[data-nav="matches"]').click();
           await mobilePage.waitForTimeout(350);
           await mobilePage.screenshot({ path: 'velqor-mobile-match-center.png', fullPage: true });
 
           const desktop = await browser.newContext({
-            viewport: { width: 1440, height: 1100 },
+            viewport: { width: 1440, height: 1000 },
             deviceScaleFactor: 1,
             isMobile: false
           });
           const desktopPage = await desktop.newPage();
           await enterLocalPreview(desktopPage);
           await desktopPage.screenshot({ path: 'velqor-desktop-home.png', fullPage: true });
-          await desktopPage.locator('[data-nav="matches"]').click();
+          await desktopPage.locator('[data-nav="ai"]').click();
           await desktopPage.waitForTimeout(350);
-          await desktopPage.screenshot({ path: 'velqor-desktop-match-center.png', fullPage: true });
+          await desktopPage.screenshot({ path: 'velqor-desktop-ai-core.png', fullPage: true });
 
+          console.log('Captured mobile Home, Match Center, desktop Home and AI Core after Local Preview onboarding.');
           await browser.close();
           EOF
       - uses: actions/upload-artifact@v4
         with:
-          name: velqor-world-ui-screenshots
+          name: velqor-world-design-screenshots
           path: |
-            velqor-mobile-home.png
+            velqor-mobile-home-viewport.png
+            velqor-mobile-home-full.png
             velqor-mobile-match-center.png
             velqor-desktop-home.png
-            velqor-desktop-match-center.png
+            velqor-desktop-ai-core.png
           if-no-files-found: error
