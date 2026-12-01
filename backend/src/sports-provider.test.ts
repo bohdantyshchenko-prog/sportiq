@@ -52,6 +52,7 @@ describe('Sportmonks fixture normalization', () => {
     expect(result?.homeScore).toBe(1);
     expect(result?.awayScore).toBe(0);
     expect(result?.timelineEvents[0]?.provenance.providerRecordId).toBe('98765:event:7');
+    expect(result?.timelineEvents[0]?.provenance.source).toBe('https://api.sportmonks.com/v3/football/fixtures/between/2026-12-02/2026-12-03?include=participants');
     expect(result?.timelineEvents[0]?.provenance.licenseReviewStatus).toBe('approved');
   });
   it('normalizes live and finished provider states', () => {
