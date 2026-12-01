@@ -15,17 +15,19 @@ Match Lab is an evidence-driven extension inside the existing Match Detail overl
 ### 2. Contextual form
 
 - Reads at most the five most recent completed provider fixtures per team.
-- Uses the available rolling 31-day window.
+- Queries a 31-day window anchored to the selected fixture kickoff, not to the current date.
+- Excludes the selected fixture and every fixture that starts after the selected kickoff to prevent look-ahead leakage.
 - Shows result, venue, score, competition, opponent and rest gap between appearances.
-- Opponent context is points per game from completed fixtures in the same competition and available window.
+- Opponent context is points per game from other completed fixtures in the same competition and the same anchored window.
 - Excludes the direct fixture from opponent-form calculation.
-- Shows sample count and does not describe this short rolling sample as a season rating or official table.
+- Requires at least three comparable opponent results before showing PPG; otherwise it displays an insufficient-sample state.
+- Shows sample count and does not describe this short window as a season rating or official table.
 
 ### 3. Player Intelligence
 
 Sportmonks lineup details records are normalized as individual player statistics, preserving provider type ID, code, developer name, group, raw value, provider record ID, retrieval time and license provenance.
 
-The UI aggregates the fields the provider actually supplies: minutes, rating, goals, assists, key passes, shots, tackles and interceptions. Minutes and count statistics are summed across appearances; rating is averaged. Unknown fields remain absent rather than being converted to zero. No proprietary player ranking is created.
+The UI aggregates the fields the provider actually supplies: minutes, provider rating, goals, assists, expected goals/assists, key passes, chances created, shots/on target, accurate passes/pass accuracy, dribbles, duels won, tackles, interceptions, clearances, goalkeeper saves and cards. Metrics are capability-driven; minutes and counting statistics are summed across appearances while source rating is averaged. Unknown fields remain absent rather than being converted to zero. No proprietary player ranking is created.
 
 ### 4. Game Plan
 
@@ -40,7 +42,7 @@ A fixture or stat is accepted only when provenance contains:
 - provider key and provider record ID
 - source and retrieval timestamp
 
-The provider health endpoint must report sports integration enabled. This depends on credentials and the operator-approved publication-rights flag. If not enabled, Match Lab displays a clear unavailable state. Curated demo fixtures are not used to simulate provider analytics.
+The provider health endpoint must report sports integration enabled and the active provider must be Sportmonks. This depends on server-side credentials and the operator-approved publication-rights flag. The football-data adapter does not yet publish the detailed team/player-statistics contract required by Match Lab; it returns an explicit provider-limitation state. If the provider is disabled or rights are not approved, Match Lab displays a clear unavailable state. Curated demo fixtures are not used to simulate provider analytics.
 
 ## Backend changes
 
