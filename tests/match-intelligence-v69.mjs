@@ -18,6 +18,8 @@ vm.runInNewContext(source, { window, document });
 
 const lab = window.NOVIQ.matchLab;
 assert.equal(lab.version, '6.9.0');
+const anchoredWindow = JSON.parse(JSON.stringify(lab.getHistoryWindow('2026-11-30T20:00:00.000Z')));
+assert.deepEqual(anchoredWindow, { dateFrom: '2026-10-31', dateTo: '2026-11-30' });
 assert.equal(typeof lab.contextualForm, 'function');
 assert.equal(typeof lab.aggregateTeamStatistics, 'function');
 assert.equal(typeof lab.aggregatePlayers, 'function');
