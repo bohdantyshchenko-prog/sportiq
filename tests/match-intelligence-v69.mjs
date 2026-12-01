@@ -174,6 +174,9 @@ const otherCompetitionMatch = fixture('other-competition', '2026-11-12', 'team-a
   homePossession: 100, minutes: 90, rating: 10, goals: 4, xg: 4, player: false
 });
 
+const a3 = matches.find(match => match.id === 'a3');
+a3.lineups[0].statistics = a3.lineups[0].statistics.filter(stat => stat.code !== 'expected_assists');
+
 const form = lab.contextualForm(matches, 'team-a', 'Team A', anchor);
 assert.equal(form.count, 5, 'only five completed matches before the selected kickoff and inside the 31-day window');
 assert.equal(form.record, '3-1-1');
@@ -202,10 +205,13 @@ assert.equal(players[0].metrics.minutes, 420);
 assert.equal(players[0].metrics.goals, 3);
 assert.ok(Math.abs(players[0].metrics.rating - 7.8) < 0.001);
 assert.ok(Math.abs(players[0].metrics.expectedGoals - 2.0) < 0.001);
-assert.ok(Math.abs(players[0].metrics.expectedAssists - 1.0) < 0.001);
+assert.ok(Math.abs(players[0].metrics.expectedAssists - 0.9) < 0.001);
+assert.equal(players[0].metricSamples.expectedAssists, 4, 'missing xA remains absent and exposes a four-match sample');
 assert.equal(players[0].metrics.keyPasses, 10);
 assert.equal(players[0].metrics.shotsOnTarget, 5);
 assert.equal(players[0].metrics.passAccuracy, 84);
+assert.equal(players[0].metricSamples.passAccuracy, 5);
+assert.equal(players[0].metricSamples.expectedGoals, 5);
 
 const pendingMatch = fixture('pending', '2026-11-21', 'team-a', 'opponent-8', 3, 0);
 pendingMatch.provenance = unapproved('pending');
