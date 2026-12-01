@@ -5,6 +5,16 @@
 
 body.identity-locked { overflow: hidden; }
 
+/* The host receives the full viewport box; the inner dialog owns the visual surface. */
+#identityGate {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  pointer-events: none;
+}
+#identityGate > .identity-gate { pointer-events: auto; }
+
+
 .identity-gate {
   position: fixed;
   inset: 0;
