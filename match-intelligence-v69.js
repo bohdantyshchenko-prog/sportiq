@@ -481,13 +481,15 @@
     }
     return Array.from(players.values()).map(player => {
       const metrics = {};
+      const metricSamples = {};
       for (const key of Object.keys(player.metrics)) {
         const aggregate = player.metrics[key];
         metrics[key] = key === 'rating' || key === 'passAccuracy' ? aggregate.sum / aggregate.count : aggregate.sum;
+        metricSamples[key] = aggregate.count;
       }
       return {
         id: player.id, name: player.name, position: player.position,
-        appearances: player.appearances, starts: player.starts, metrics
+        appearances: player.appearances, starts: player.starts, metrics, metricSamples
       };
     }).sort((a, b) => (b.metrics.minutes || 0) - (a.metrics.minutes || 0) || b.appearances - a.appearances);
   }
@@ -647,7 +649,7 @@
       escape(t('starts')) + ': ' + player.starts + ' · ' + escape(t('appearances')) + ': ' + player.appearances +
       '</div>' + (stats.length ? '<div class="v69-player-stats">' + stats.map(item =>
         '<span><small>' + escape(t(item[1])) + '</small><b>' + escape(fmt(player.metrics[item[0]])) +
-        '</b></span>').join('') + '</div>' : '<p class="v69-note">' + escape(t('noStatsDetails')) +
+        '</b><small class="v69-stat-sample">n=' + player.metricSamples[item[0]] + '/' + player.appearances + '</small></span>').join('') + '</div>' : '<p class="v69-note">' + escape(t('noStatsDetails')) +
         '</p>') + '</article>';
   }
 
