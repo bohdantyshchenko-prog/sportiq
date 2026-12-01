@@ -1,4 +1,4 @@
-# NOVIQ 6.1 Pre-Launch Release Policy
+# VELQOR 6.9 Release and Pre-Launch Policy
 
 ## Release channels
 
@@ -14,7 +14,8 @@ A pre-launch release cannot merge unless all applicable checks pass:
 
 - frontend dependency audit at high severity;
 - backend dependency audit at high severity;
-- structural smoke tests;
+- structural smoke tests, including Match Lab analytics and provider-provenance gates;
+- Match Intelligence 6.9 tests for same-competition team statistics, contextual form, player aggregation and unapproved-data rejection;
 - production runtime budgets;
 - Prisma schema validation;
 - production migrations against PostgreSQL;
@@ -42,11 +43,11 @@ Before enabling cloud accounts for first external users:
 9. Verify signup, email confirmation, sign-in, refresh, sign-out, password recovery, local-to-cloud sync, profile update, and cloud-data deletion with test accounts.
 10. Re-run Chromium and WebKit tests against the deployed environment before inviting users.
 
-Sports provider, server AI, and push keys are optional for this beta and must not block identity/data deployment.
+Sports provider activation is optional for local/offline beta use. Public provider ingestion/display requires the documented written data-publication approval and must remain disabled until rights are confirmed. Server AI and push keys are optional for this beta.
 
 ## Rollback
 
-Revert the merge commit and redeploy static assets/API. Browser domain state remains on schema 7 and the existing 5.2 storage key. Database changes in the 6.1 migration are additive; do not drop columns during an emergency frontend rollback.
+Revert the merge commit and redeploy static assets/API. Browser domain state remains on schema 7 and the existing 5.2 storage key. Match Lab is additive and has no persistent state migration. Database changes in the 6.1 migration are additive; do not drop columns during an emergency frontend rollback.
 
 ## Performance budgets
 
