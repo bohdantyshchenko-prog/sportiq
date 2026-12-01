@@ -19,6 +19,8 @@ const matchDetail = read('match-detail.js');
 const matchEngine = read('match-engine.js');
 const matchEngineV67 = read('match-engine-v67.js');
 const intelligenceUiV67 = read('match-intelligence-ui-v67.js');
+const matchIntelligenceV69 = read('match-intelligence-v69.js');
+const matchIntelligenceCssV69 = read('match-intelligence-v69.css');
 const i18nV67 = read('i18n-v67.js');
 const geoV67 = read('geo-recommendations-v67.js');
 const decisionLens = read('decision-lens.js');
@@ -57,13 +59,14 @@ assert.deepEqual(scripts, [
   'match-engine-v67.js',
   'match-detail.js',
   'match-intelligence-ui-v67.js',
+  'match-intelligence-v69.js',
   'velqor-experience.js',
   'geo-recommendations-v67.js',
   'velqor-world-ui.js',
   'velqor-tactical-lab.js',
   'velqor-match-briefing.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css', 'regional-intelligence-v67.css', 'velqor-world-design.css', 'velqor-tactical-lab.css', 'velqor-match-briefing.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css', 'regional-intelligence-v67.css', 'velqor-world-design.css', 'velqor-tactical-lab.css', 'velqor-match-briefing.css', 'match-intelligence-v69.css']);
 assert.ok(index.includes('<title>VELQOR') && manifest.name.startsWith('VELQOR'), 'VELQOR brand metadata mismatch');
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -80,6 +83,10 @@ assert.ok(sw.includes("const VERSION='6.9.0'"), 'service-worker version mismatch
 assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-experience-polish.css'"), 'home experience assets missing from offline cache');
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
 assert.ok(index.includes('velqor-world-ui.js') && index.includes('velqor-world-design.css'), 'world design layer is not connected');
+assert.ok(index.includes('match-intelligence-v69.js') && index.includes('match-intelligence-v69.css'), 'Match Intelligence 6.9 assets are not connected');
+assert.ok(matchIntelligenceV69.includes("const RELEASE = '6.9.0'") && matchIntelligenceV69.includes('contextualForm') && matchIntelligenceV69.includes('aggregatePlayers'), 'Match Intelligence 6.9 provider model missing');
+assert.ok(matchIntelligenceCssV69.includes('.v69-matchlab') && matchIntelligenceCssV69.includes('prefers-reduced-motion'), 'Match Intelligence 6.9 styling or accessibility missing');
+assert.ok(sw.includes("'./match-intelligence-v69.js'") && sw.includes("'./match-intelligence-v69.css'"), 'Match Intelligence assets missing from PWA cache');
 assert.ok(sw.includes("'./velqor-world-ui.js'") && sw.includes("'./velqor-world-design.css'"), 'world design layer missing from offline cache');
 const briefingJS = read('velqor-match-briefing.js');
 const briefingCSS = read('velqor-match-briefing.css');
