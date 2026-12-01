@@ -12,7 +12,7 @@ for (const file of ['about.html','privacy.html','terms.html','mvp-beta.js','mvp-
 new vm.Script(beta,{filename:'mvp-beta.js'});
 
 assert.ok(index.includes('mvp-beta.css') && index.includes('mvp-beta.js'));
-assert.ok(index.includes('NOVIQ 6 MVP'));
+assert.ok(index.includes('VELQOR 6.9'));
 assert.ok(beta.includes('noviq-mvp-feedback') && beta.includes('beta_feedback_saved'));
 assert.ok(beta.includes('noviq-mvp-metrics') && beta.includes('activeDays'), 'beta retention metrics missing');
 assert.ok(beta.includes('briefingDays') && beta.includes('thesisDays') && beta.includes('replayDays'), 'decision-loop daily measurement missing');
