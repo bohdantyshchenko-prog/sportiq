@@ -14,6 +14,7 @@ The product is being developed as a 12-month, gated programme. The sequence prio
 - [6.7 engineering baseline](docs/VELQOR_6_7_BASELINE.md)
 - [6.5–6.7 implementation notes](docs/VELQOR_6_5_TO_6_7_IMPLEMENTATION.md)
 - [6.8 sports provider and geospatial recommendations](docs/SPORTS_PROVIDER_SETUP.md)
+- [Localization and BCP-47 extension guide](docs/LOCALIZATION_GUIDE.md)
 
 
 VELQOR 6.7 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
