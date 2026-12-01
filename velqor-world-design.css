@@ -194,8 +194,8 @@ html[data-theme="light"] body.velqor-world-body:before{opacity:.42;background-im
 .vw-chart-empty{display:grid;place-items:center;min-height:130px;color:var(--muted);text-align:center;font-size:12px;line-height:1.55}
 .vw-chart-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:13px;color:var(--muted);font-size:9px}
 .vw-chart-foot b{color:var(--accent);font-weight:900}
-.screen[data-screen="home"]>.section[data-world-role="featured-match"]{grid-column:1/8;margin:0}
-.screen[data-screen="home"]>.section[data-world-role="insights"]{grid-column:8/-1;margin:0}
+.screen[data-screen="home"]>.section[data-world-role="featured-match"]{grid-column:1;margin:0;min-width:0}
+.screen[data-screen="home"]>.section[data-world-role="insights"]{grid-column:2;margin:0;min-width:0}
 .section{margin-top:0}
 .section-head{align-items:end;margin-bottom:14px}
 .section-head h2{font-size:clamp(21px,2.3vw,29px);font-weight:900;letter-spacing:-.05em}
