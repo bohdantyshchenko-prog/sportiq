@@ -100,4 +100,4 @@ assert.ok(headers.includes('Strict-Transport-Security'));
 assert.ok(privacy.includes('Cloud Account') && privacy.includes('Supabase Auth') && privacy.includes('PostgreSQL'));
 assert.ok(terms.includes('Local Preview') && terms.includes('Cloud Account'));
 
-console.log('NOVIQ 6.1 prelaunch structural checks passed.');
+console.log('VELQOR 6.9 structural checks passed.');
