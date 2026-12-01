@@ -42,6 +42,13 @@ jobs:
 
           const browser = await chromium.launch({ headless: true });
           async function enterLocalPreview(page) {
+            // Seed only the onboarding-dismissed flag; do not fabricate Sports IQ or match history.
+            await page.addInitScript(() => {
+              const key = 'noviq-v5.2-state';
+              let state = {};
+              try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
+              localStorage.setItem(key, JSON.stringify({ ...state, onboardingSeen: true }));
+            });
             await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
             const localPreview = page.locator('[data-auth-local]');
             if (await localPreview.isVisible().catch(() => false)) {
@@ -49,14 +56,11 @@ jobs:
               await page.waitForTimeout(500);
             }
             await page.waitForSelector('main.app');
-            const start = page.getByTestId('start-onboarding');
-            if (await start.isVisible().catch(() => false)) {
-              await start.click();
-              const diagnostic = page.locator('[data-action="diagnostic"][data-value="70"]');
-              await diagnostic.waitFor({ state: 'visible' });
-              await diagnostic.click();
-              await page.locator('#modal').waitFor({ state: 'hidden' });
+            if (await page.locator('#modal.open').count()) {
+              const close = page.locator('#modal.open [data-action="close"]');
+              if (await close.isVisible().catch(() => false)) await close.click();
             }
+            await page.waitForFunction(() => !document.querySelector('#modal.open') && !document.querySelector('#identityGate'));
             await page.locator('.vw-showcase').waitFor({ state: 'visible' });
             await page.waitForFunction(() => {
               const image = document.querySelector('.vw-hero-photo');
