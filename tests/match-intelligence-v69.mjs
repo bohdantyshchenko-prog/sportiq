@@ -126,7 +126,7 @@ const matches = [
   // The opponent's pre-match record is 1W-1D-1L = 4 points from 3 games.
   fixture('opp-old-1', '2026-10-25', 'opponent-1', 'rival-1', 2, 0, { player: false }),
   fixture('opp-old-2', '2026-10-27', 'opponent-1', 'rival-2', 1, 1, { player: false }),
-  fixture('opp-old-3', '2026-10-30', 'rival-3', 'opponent-1', 0, 1, { player: false }),
+  fixture('opp-old-3', '2026-10-30', 'rival-3', 'opponent-1', 1, 0, { player: false }),
 
   fixture('team-old-outside-window', '2026-10-20', 'team-a', 'old-rival', 4, 0, {
     homePossession: 100, minutes: 90, rating: 10, goals: 4, xg: 4, player: true
