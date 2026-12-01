@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { normalizeSportmonksFixture, type NormalizedSportsFixture } from './sports-provider.js';
 import { rankMatchRecommendations } from './sports-recommendations.js';
 
-const VERSION = '6.8.0';
+const VERSION = '6.9.0';
 const env = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(8080),
