@@ -80,7 +80,12 @@ assert.ok(index.includes('home-experience-polish.js') && index.includes('home-ex
 assert.ok(index.includes('velqor-world-ui.js') && index.includes('velqor-world-design.css'), 'world design layer is not connected');
 assert.ok(sw.includes("'./velqor-world-ui.js'") && sw.includes("'./velqor-world-design.css'"), 'world design layer missing from offline cache');
 const worldUI = read('velqor-world-ui.js');
+const worldDesignCss = read('velqor-world-design.css');
 assert.ok(worldUI.includes('photos.stadium') && worldUI.includes('renderChart') && worldUI.includes('YOUR DATA'), 'world UI photo and evidence-based chart modules missing');
+assert.ok(worldUI.includes('photo-1678281967101') && worldUI.includes('photo-1748112444120') && worldUI.includes('photo-1795546268049'), 'verified editorial football photo assets missing');
+assert.ok(worldUI.includes('kicker.remove()'), 'hero must not show duplicate eyebrow labels');
+assert.ok(worldDesignCss.includes('[data-world-role="featured-match"]{grid-column:1;') && worldDesignCss.includes('[data-world-role="insights"]{grid-column:2;'), 'desktop Home two-column placement is broken');
+assert.ok(headers.includes("img-src 'self' data: https://images.unsplash.com") && sw.includes("url.hostname === 'images.unsplash.com'") && sw.includes("request.destination === 'image'"), 'photo CDN must be CSP-allowlisted and runtime-cached');
 assert.ok(index.includes('match-detail.js') && index.includes('match-detail.css') && index.includes('match-engine.js') && index.includes('match-engine.css'), 'Match Intelligence assets are not loaded');
 assert.ok(matchEngine.includes('N.matchIntelligence={weights:W,evaluate:get}') && matchEngine.includes('No forecast, odds or win probabilities are calculated'), 'Match Intelligence engine contract missing');
 assert.ok(matchDetail.includes('t.factors') && matchDetail.includes('t.scenarios') && matchDetail.includes('t.missingList'), 'Match Intelligence factor/scenario UI missing');
