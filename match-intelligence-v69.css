@@ -61,6 +61,7 @@
 .v69-player-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
 .v69-player-stats span { display:grid; gap:2px; padding:6px; border:1px solid var(--line); border-radius:8px; }
 .v69-player-stats small { color:var(--muted); font-size:7px; }
+.v69-player-stats .v69-stat-sample { opacity:.72; font-size:6px; letter-spacing:.02em; }
 .v69-player-stats b { font-size:10px; }
 .v69-unavailable { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
 .v69-unavailable h4 { margin:0 0 7px; font-size:11px; }
