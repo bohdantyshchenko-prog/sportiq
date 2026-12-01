@@ -35,6 +35,37 @@ describe('NOVIQ 6.1 prelaunch backend contracts', () => {
     expect(source).toContain("PUSH_NOT_CONFIGURED");
   });
 
+  it('keeps provider publication disabled until the operator explicitly approves the license', () => {
+    expect(source).toContain("SPORTS_DATA_PUBLICATION_APPROVED: z.enum(['true', 'false']).default('false')");
+    expect(source).toContain("const sportsRequest = async (path: string) =>");
+    expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
+    expect(source).toContain("sportsGeospatial: env.SPORTS_PROVIDER === 'sportmonks'");
+    expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
+    expect(source).toContain("SPORTS_IMAGES_PUBLICATION_APPROVED: z.enum(['true', 'false']).default('false')");
+    expect(source).toContain("logoUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? team.logoUrl : null");
+    expect(source).toContain("const stripUnapprovedImageFields =");
+    expect(source).toContain("...(rawFixture as Record<string, unknown>)");
+    expect(source).toContain("imageUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.venue.imageUrl : null");
+    expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
+    expect(source).toContain("licenseReviewStatus: options.publicationApproved ? 'approved' : 'pending'");
+    expect(source).toContain("return { data: ranked.map(item => ({");
+    expect(source).toContain("locationStored: false");
+  });
+
+  it('normalizes reusable team, venue and competition entities with explicit coordinates', () => {
+    expect(schema).toContain('model Team {');
+    expect(schema).toContain('model Venue {');
+    expect(schema).toContain('model Competition {');
+    expect(schema).toContain('latitude           Float?');
+    expect(schema).toContain('longitude          Float?');
+    expect(source).toContain("app.get('/v1/teams/:id'");
+    expect(source).toContain("app.get('/v1/venues/:id'");
+    expect(source).toContain("app.get('/v1/livescores'");
+    expect(source).toContain("'/livescores/inplay?'");
+    expect(source).toContain("lineups.position;lineups.details.type");
+    expect(source).toContain("sidelined.sideline");
+  });
+
   it('keeps API responses non-cacheable and validates JWT subject as UUID', () => {
     expect(source).toContain("header('cache-control', 'no-store')");
     expect(source).toContain("const id = z.string().uuid().parse(verified.payload.sub)");

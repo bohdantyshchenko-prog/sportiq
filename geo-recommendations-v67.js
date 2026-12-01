@@ -20,6 +20,13 @@
   const tournamentCountry = { Ukraine: 'UA', 'Ukrainian Premier League': 'UA', UPL: 'UA' };
   let sessionCoordinates = null;
   let gpsStatus = '';
+  let remoteRecommendations = null;
+  let remoteRequestKey = '';
+  let remoteExpiresAt = 0;
+  let remoteInFlightKey = '';
+  let sportsHealthCache = null;
+  let sportsHealthExpiresAt = 0;
+  let sportsHealthInFlight = null;
 
   function deviceContext() {
     let timezone = '';
@@ -103,7 +110,8 @@
       language: N.state.language, theme: N.state.theme, city: current.city,
       countryCode: current.countryCode, timezone: current.timezone,
       favorite: N.state.account && N.state.account.favoriteTeam || '',
-      gps: Boolean(sessionCoordinates), gpsStatus
+      gps: Boolean(sessionCoordinates), gpsStatus,
+      remoteRequestKey, remoteExpiresAt, remoteCount: remoteRecommendations?.length ?? null
     });
   }
   function homeMarkup() {
@@ -111,16 +119,28 @@
     const key = regionKey();
     const picks = recommendationList();
     const locationLabel = [current.city, countryName(current.countryCode)].filter(Boolean).join(', ');
-    const cards = picks.map(item => '<article class="vgeo-pick"><div><b>' +
-      esc(item.match.home) + ' — ' + esc(item.match.away) + '</b><small>' +
-      esc(item.match.tournament || 'Football') + ' · ' + esc(item.match.time || '—') +
-      '</small></div><p>' + esc(item.reasons.join(' · ')) + '</p></article>').join('');
+    const remoteActive = Array.isArray(remoteRecommendations);
+    const reasonLabel = code => ({
+      'favorite-team': t('geo.whyFavorite'),
+      country: t('geo.whyRegion'),
+      'near-venue': t('geo.whyNearby')
+    }[code] || code);
+    const cards = remoteActive
+      ? remoteRecommendations.map(item => '<article class="vgeo-pick"><div><b>' +
+          esc(item.home) + ' — ' + esc(item.away) + '</b><small>' +
+          esc(item.tournament || 'Football') + ' · ' + esc(N.i18n ? N.i18n.formatDate(item.startsAt, { dateStyle: 'medium', timeStyle: 'short' }) : item.startsAt || '—') +
+          '</small></div><p>' + esc((item.reasonCodes || []).map(reasonLabel).join(' · ')) +
+          (item.distanceKm != null ? ' · ' + esc(item.distanceKm + ' km') : '') + '</p></article>').join('')
+      : picks.map(item => '<article class="vgeo-pick"><div><b>' +
+          esc(item.match.home) + ' — ' + esc(item.match.away) + '</b><small>' +
+          esc(item.match.tournament || 'Football') + ' · ' + esc(item.match.time || '—') +
+          '</small></div><p>' + esc(item.reasons.join(' · ')) + '</p></article>').join('');
     return '<section class="vgeo-home" data-vgeo-home data-vgeo-key="' + esc(key) + '"><div class="vgeo-home-head"><div><p class="vgeo-kicker">' + esc(t('geo.context')) + '</p><h2>' +
       esc(t('geo.picks')) + '</h2><p>' + esc(t('geo.subtitle')) + '</p></div><span class="vgeo-pin" aria-hidden="true">⌖</span></div>' +
       '<div class="vgeo-context-line"><span>' + esc(current.source === 'device-hint' || current.source === 'device-timezone-locale-hint' ? t('geo.deviceHint') : t('geo.detected')) + '</span><b>' +
       esc(locationLabel || t('geo.unknown')) + '</b><small>' + esc(current.timezone || '') + '</small></div>' +
-      (cards || '<p class="vgeo-empty">' + esc(t('geo.noPicks')) + '</p>') +
-      '<div class="vgeo-home-foot"><span>' + esc(t('geo.demo')) + '</span><button type="button" data-vgeo-open>' +
+      (cards || '<p class="vgeo-empty">' + esc(remoteActive ? t('geo.noRegionalMatches') : t('geo.noPicks')) + '</p>') +
+      '<div class="vgeo-home-foot"><span>' + esc(remoteActive ? t('geo.liveData') : t('geo.demo')) + '</span><button type="button" data-vgeo-open>' +
       esc(t('geo.configure')) + ' ↗</button></div></section>';
   }
   function profileMarkup() {
@@ -140,6 +160,7 @@
       esc(gpsStatus || t('geo.privacy')) + '</p></section>';
   }
   function render() {
+    void refreshRemoteRecommendations();
     const home = document.querySelector('.home-pulse');
     const currentHome = home && home.parentElement.querySelector('[data-vgeo-home]');
     if (home && (!currentHome || currentHome.dataset.vgeoKey !== regionKey())) {
@@ -165,6 +186,63 @@
     N.storage.save();
     render();
   }
+  async function sportsProviderReady() {
+    if (!N.api?.configured?.() || typeof N.api.health !== 'function') return false;
+    if (sportsHealthCache !== null && sportsHealthExpiresAt > Date.now()) return sportsHealthCache;
+    if (sportsHealthInFlight) return sportsHealthInFlight;
+    sportsHealthInFlight = N.api.health().then(health => ({
+      ready: Boolean(health?.integrations?.sports),
+      geospatial: Boolean(health?.integrations?.sportsGeospatial)
+    }))
+      .catch(() => ({ ready: false, geospatial: false }))
+      .then(capabilities => {
+        sportsHealthCache = capabilities;
+        sportsHealthExpiresAt = Date.now() + 30_000;
+        return capabilities;
+      })
+      .finally(() => { sportsHealthInFlight = null; });
+    return sportsHealthInFlight;
+  }
+
+  async function refreshRemoteRecommendations() {
+    if (!N.api?.configured?.() || typeof N.api.recommendations !== 'function') return;
+    const current = context();
+    const requestKey = JSON.stringify({
+      countryCode: current.countryCode || null,
+      latitude: sessionCoordinates?.latitude ?? null,
+      longitude: sessionCoordinates?.longitude ?? null,
+      favoriteTeam: N.state.account?.favoriteTeam || null
+    });
+    if (remoteRequestKey === requestKey && remoteExpiresAt > Date.now()) return;
+    if (remoteInFlightKey === requestKey) return;
+    remoteInFlightKey = requestKey;
+    try {
+      const capabilities = await sportsProviderReady();
+      if (!capabilities?.ready) {
+        remoteRecommendations = null;
+        remoteRequestKey = requestKey;
+        remoteExpiresAt = Date.now() + 30_000;
+        return;
+      }
+      const result = await N.api.recommendations({
+        countryCode: current.countryCode || undefined,
+        latitude: capabilities.geospatial ? sessionCoordinates?.latitude : undefined,
+        longitude: capabilities.geospatial ? sessionCoordinates?.longitude : undefined,
+        radiusKm: 100
+      });
+      remoteRecommendations = Array.isArray(result?.data) ? result.data : [];
+      remoteRequestKey = requestKey;
+      remoteExpiresAt = Date.now() + 60_000;
+    } catch {
+      remoteRecommendations = null;
+      remoteRequestKey = requestKey;
+      remoteExpiresAt = Date.now() + 60_000;
+    } finally {
+      remoteInFlightKey = '';
+      render();
+    }
+  }
+
   function notify(message) {
     const status = document.querySelector('[data-vgeo-status]');
     if (status) status.textContent = message;

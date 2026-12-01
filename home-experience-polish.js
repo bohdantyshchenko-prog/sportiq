@@ -30,6 +30,9 @@
       explore: 'Открыть Match Center',
       viewFixtures: 'Все матчи →',
       foot: 'Расписание и инсайты — локально подготовленные демонстрационные данные.',
+      providerFoot: 'Матчи и события получены из подключённого спортивного источника.',
+      providerDemo: 'ВСТРОЕННЫЕ ДЕМО-ДАННЫЕ',
+      providerLive: 'ДАННЫЕ СПОРТИВНОГО ПРОВАЙДЕРА',
       live: '● LIVE · DEMO',
       upcoming: 'СКОРО · DEMO',
       replay: 'REPLAY · DEMO',
@@ -57,6 +60,9 @@
       explore: 'Відкрити Match Center',
       viewFixtures: 'Усі матчі →',
       foot: 'Розклад та інсайти — локально підготовлені демонстраційні дані.',
+      providerFoot: 'Матчі та події отримано з підключеного спортивного джерела.',
+      providerDemo: 'ВБУДОВАНІ ДЕМО-ДАНІ',
+      providerLive: 'ДАНІ СПОРТИВНОГО ПРОВАЙДЕРА',
       live: '● LIVE · DEMO',
       upcoming: 'СКОРО · DEMO',
       replay: 'REPLAY · DEMO',
@@ -84,6 +90,9 @@
       explore: 'Explore Match Center',
       viewFixtures: 'All matches →',
       foot: 'Fixtures and insights are locally curated demonstration data.',
+      providerFoot: 'Matches and events are supplied by the connected sports data provider.',
+      providerDemo: 'BUNDLED DEMO DATA',
+      providerLive: 'SPORTS PROVIDER DATA',
       live: '● LIVE · DEMO',
       upcoming: 'UPCOMING · DEMO',
       replay: 'REPLAY · DEMO',
@@ -108,6 +117,7 @@
   function render() {
     const t = getCopy();
     const matches = N.matches;
+    const providerConnected = ['sportmonks', 'football-data'].includes(String(N.matchesSource || ''));
     const favoriteTeam = String(N.state?.account?.favoriteTeam || '').trim();
     const followed = favoriteTeam ? matches.filter(match => includesTeam(match, favoriteTeam)) : [];
     const byPriority = list => list.find(match => match.status === 'LIVE')
@@ -121,7 +131,7 @@
 
     const matchCard = match => {
       if (!match) return '<div class="pulse-empty">' + escape(t.noNext) + '</div>';
-      const status = match.status === 'LIVE' ? t.live : match.status === 'REPLAY' ? t.replay : (match.time || t.upcoming);
+      const status = match.status === 'LIVE' ? (providerConnected ? '● LIVE' : t.live) : match.status === 'REPLAY' ? t.replay : (match.time || t.upcoming);
       const homeName = String(match.home || '');
       const awayName = String(match.away || '');
       return '<article class="pulse-match">' +
@@ -142,7 +152,7 @@
     section.setAttribute('aria-label', t.title);
     section.innerHTML =
       '<div class="pulse-heading"><div><p class="kicker">' + escape(t.kicker) + '</p><h2>' + escape(t.title) + '</h2><p class="pulse-sub">' + escape(t.subtitle) + '</p></div><span class="pulse-orb" aria-hidden="true">V</span></div>' +
-      '<span class="pulse-demo-label">' + escape(t.demo) + '</span>' +
+      '<span class="pulse-demo-label">' + escape(providerConnected ? t.providerLive : t.providerDemo) + '</span>' +
       '<div class="pulse-following">' +
         '<div class="pulse-following-copy"><small>' + escape(t.following) + '</small><strong>' + escape(favoriteTeam || t.chooseAction) + '</strong><span>' +
           (favoriteTeam ? escape(followed.length + ' ' + t.fixtures) : escape(t.choose)) +
@@ -159,7 +169,7 @@
             '<button type="button" data-pulse-nav="matches">' + escape(t.viewFixtures) + '</button></article>' +
         '</div>' +
       '</div>' +
-      '<div class="pulse-foot"><span><i aria-hidden="true"></i>' + escape(t.foot) + '</span><button type="button" data-pulse-nav="matches">' + escape(t.viewFixtures) + '</button></div>';
+      '<div class="pulse-foot"><span><i aria-hidden="true"></i>' + escape(providerConnected ? t.providerFoot : t.foot) + '</span><button type="button" data-pulse-nav="matches">' + escape(t.viewFixtures) + '</button></div>';
 
     home.querySelector('.home-pulse')?.remove();
     hero.insertAdjacentElement('afterend', section);
@@ -177,6 +187,7 @@
 
   render();
 
+  document.addEventListener('velqor:matcheschange', () => window.setTimeout(render, 0));
   document.addEventListener('click', event => {
     if (event.target.closest('[data-nav="home"]')) window.setTimeout(render, 0);
   });

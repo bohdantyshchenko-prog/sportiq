@@ -3,7 +3,12 @@
   const N=window.NOVIQ;N.state=N.storage.load();
   const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=N.util.escape;
   let lastFocus=null,toastTimer=null,busy=false,pendingImport=null;
-  const featured=()=>N.matches.find(m=>m.id==='mci-rma')||N.matches[0];
+  const featured=()=>{
+    const favorite=String(N.state.account?.favoriteTeam||'').trim().toLocaleLowerCase();
+    const followed=N.matches.filter(m=>favorite&&[m.home,m.away].some(name=>String(name||'').toLocaleLowerCase().includes(favorite)));
+    return followed.find(m=>m.status==='LIVE')||followed.find(m=>m.status==='UPCOMING')||
+      N.matches.find(m=>m.status==='LIVE')||N.matches.find(m=>m.status==='UPCOMING')||N.matches[0];
+  };
   const activeThesis=()=>N.state.theses.find(t=>t.id===N.state.activeThesisId)||null;
   const stage=()=>!N.state.diagnostic.completed?'diagnostic':!activeThesis()?'briefing':'replay';
   const icon=n=>`<span class="glyph" aria-hidden="true">${({home:'⌂',matches:'◫',ai:'✦',profile:'◎',close:'×',check:'✓',theme:'◐'}[n]||'•')}</span>`;
@@ -18,6 +23,102 @@
 <nav class="bottom-nav" aria-label="Primary">${[['home','home'],['matches','matches'],['ai','ai'],['profile','profile']].map(([v,i])=>`<button data-nav="${v}" aria-current="${N.state.activeScreen===v?'page':'false'}">${icon(i)}<span>${esc(N.t(v))}</span></button>`).join('')}</nav>
 <div id="modal" class="modal" aria-hidden="true"><div class="backdrop" data-action="close"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button class="icon-btn" data-action="close" aria-label="${esc(t('close'))}">${icon('close')}</button></header><div id="modalBody"></div></section></div><div id="toast" class="toast" role="status" aria-live="polite"></div><div id="updateBar" class="update-bar" hidden><span>${esc(t('updateReady'))}</span><button data-action="reload">${esc(t('reload'))}</button></div></main>`}
   function matchCard(m){return `<article class="match-card"><div class="match-meta"><span>${esc(m.tournament)}</span><span>${esc(m.status)}</span></div><div class="teams"><div><b>${esc(m.home)}</b><small>${esc(m.homeStyle)}</small></div><strong>${esc(m.score||m.time)}</strong><div class="away"><b>${esc(m.away)}</b><small>${esc(m.awayStyle)}</small></div></div><div class="signals">${m.signals.slice(0,3).map(s=>`<p><b>${esc(s[0])}</b> ${esc(s[1])}</p>`).join('')}</div><div class="actions"><button class="secondary" data-action="briefing" data-id="${esc(m.id)}">${esc(N.t('briefing'))}</button><button class="primary" data-action="thesis" data-id="${esc(m.id)}">${esc(N.t('createThesis'))}</button></div></article>`}
+  let remoteMatchLoadInFlight = false;
+  async function loadRemoteMatches() {
+    if (!N.api?.configured?.() || typeof N.api.matches !== 'function' || remoteMatchLoadInFlight) return;
+    remoteMatchLoadInFlight = true;
+    const today = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const end = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
+    try {
+      const response = await N.api.matches({ dateFrom: today, dateTo: end });
+      const rows = Array.isArray(response?.data) ? response.data : [];
+      let liveRows = [];
+      try {
+        const liveResponse = await N.api.livescores();
+        liveRows = Array.isArray(liveResponse?.data) ? liveResponse.data : [];
+      } catch { /* Fixture schedule remains usable when live-score access is unavailable. */ }
+      const merged = new Map(rows.map(row => [String(row.id), row]));
+      liveRows.forEach(row => merged.set(String(row.id), row));
+      const providerRows = [...merged.values()];
+      if (!providerRows.length) return;
+      const favorite = String(N.state.account?.favoriteTeam || '').trim().toLocaleLowerCase();
+      const matches = providerRows.map(row => {
+        const home = String(row.homeTeamRef?.name || row.homeTeam || 'Home');
+        const away = String(row.awayTeamRef?.name || row.awayTeam || 'Away');
+        const teams = [home, away].map(value => value.toLocaleLowerCase());
+        const followsFavorite = Boolean(favorite && teams.some(value => value.includes(favorite) || favorite.includes(value)));
+        const statusCode = String(row.status || 'UPCOMING').toUpperCase().replace(/[\s-]+/g, '_');
+        const status = ['LIVE', 'IN_PLAY', 'PAUSED', 'HALF_TIME', 'HALFTIME', 'EXTRA_TIME', 'PENALTY_SHOOTOUT', 'FIRST_HALF', 'SECOND_HALF'].includes(statusCode)
+          ? 'LIVE'
+          : ['REPLAY', 'FINISHED', 'FULL_TIME', 'AFTER_EXTRA_TIME', 'AFTER_PENALTIES', 'AWARDED'].includes(statusCode)
+            ? 'REPLAY'
+            : ['POSTPONED', 'SUSPENDED'].includes(statusCode) ? 'POSTPONED'
+            : ['CANCELLED', 'ABANDONED'].includes(statusCode) ? 'CANCELLED'
+            : 'UPCOMING';
+        const startsAt = row.startsAt ? new Date(row.startsAt) : null;
+        const validStart = startsAt && !Number.isNaN(startsAt.getTime()) ? startsAt : new Date();
+        const payload = row.payload && typeof row.payload === 'object' ? row.payload : {};
+        const metadata = payload._velqor && typeof payload._velqor === 'object' ? payload._velqor : {};
+        const groups = [];
+        if (followsFavorite) groups.push('for-you', 'favorites');
+        if (status === 'LIVE') groups.push('live');
+        if (status === 'REPLAY') groups.push('replay');
+        return {
+          id: String(row.id),
+          provider: String(row.provider || response.source || ''),
+          providerMatchId: String(row.providerMatchId || ''),
+          provenance: metadata.provenance || null,
+          timeline: metadata.timeline || null,
+          payload: payload,
+          lineups: metadata.lineups || [],
+          unavailablePlayers: metadata.unavailablePlayers || [],
+          teamStatistics: metadata.teamStatistics || [],
+          homeTeamRef: row.homeTeamRef || null,
+          awayTeamRef: row.awayTeamRef || null,
+          tournament: String(row.tournament || 'Football'),
+          competitionCountry: row.competitionCountry || null,
+          competitionCountryCode: row.competitionCountryCode || row.competitionRef?.countryCode || null,
+          time: N.i18n ? N.i18n.formatDate(validStart, { dateStyle: 'medium', timeStyle: 'short' }) : validStart.toLocaleString(),
+          startsAt: validStart.toISOString(),
+          date: validStart.toISOString().slice(0, 10),
+          status,
+          home,
+          away,
+          hc: home.slice(0, 3).toUpperCase(),
+          ac: away.slice(0, 3).toUpperCase(),
+          homeScore: Number.isInteger(row.homeScore) ? row.homeScore : null,
+          awayScore: Number.isInteger(row.awayScore) ? row.awayScore : null,
+          score: Number.isInteger(row.homeScore) && Number.isInteger(row.awayScore) ? row.homeScore + '–' + row.awayScore : null,
+          venue: row.venueRef ? {
+            id: row.venueRef.id,
+            name: row.venueRef.name,
+            city: row.venueRef.city,
+            country: row.venueRef.country,
+            countryCode: row.venueRef.countryCode,
+            latitude: row.venueRef.latitude,
+            longitude: row.venueRef.longitude
+          } : null,
+          groups,
+          homeStyle: '',
+          awayStyle: '',
+          signals: [],
+          intelligenceInputs: payload.intelligenceInputs || undefined
+        };
+      });
+      N.matches = matches;
+      N.matchesSource = response.source || 'provider';
+      renderDynamic();
+      document.dispatchEvent(new CustomEvent('velqor:matcheschange', {
+        detail: { source: N.matchesSource, count: matches.length }
+      }));
+    } catch (error) {
+      N.matchesSource = 'demo-fallback';
+      console.warn('VELQOR sports feed unavailable; keeping curated fallback.', error?.code || error?.message);
+    } finally {
+      remoteMatchLoadInFlight = false;
+    }
+  }
+
   function renderDynamic(){document.documentElement.dataset.theme=N.state.theme;document.documentElement.lang=N.state.language;$('#sportsIq').textContent=N.util.format(N.state.sportsIQ);$('#featured').innerHTML=matchCard(featured());const steps=['diagnostic','briefing','replay'];const current=steps.indexOf(stage());$('#journey').innerHTML=steps.map((s,i)=>`<button class="step ${i===current?'active':''} ${i<current?'done':''}" data-action="stage" data-stage="${s}" ${i>current?'disabled':''}><span>${i<current?'✓':i+1}</span><b>${esc(N.t(s))}</b></button>`).join('');const visible=N.matches.filter(m=>N.state.matchFilter==='all'||m.groups?.includes(N.state.matchFilter));$('#matchList').innerHTML=visible.length?visible.map(m=>`<button class="mini-match" data-action="match" data-id="${esc(m.id)}"><span>${esc(m.home)} — ${esc(m.away)}</span><b>${esc(m.score||m.time)}</b><small>${esc(m.tournament)} · ${esc(m.status)}</small></button>`).join(''):`<div class="empty">${esc(N.t('empty'))}</div>`;show(N.state.activeScreen,false)}
   function show(name,persist=true){N.state.activeScreen=name;$$('.screen').forEach(s=>s.classList.toggle('active',s.dataset.screen===name));$$('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===name?'page':'false'));if(persist)save();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
   function openModal(title,html){lastFocus=document.activeElement;$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modal').classList.add('open');$('#modal').setAttribute('aria-hidden','false');$('#main').setAttribute('inert','');$('#modal').removeAttribute('inert');document.body.classList.add('locked');setTimeout(()=>$('#modal .sheet button,#modal .sheet textarea,#modal .sheet input')?.focus(),0)}
@@ -37,5 +138,7 @@
   function bind(){document.addEventListener('click',e=>{const el=e.target.closest('[data-action],[data-nav],[data-filter]');if(!el)return;if(el.dataset.nav)return show(el.dataset.nav);if(el.dataset.filter){N.state.matchFilter=el.dataset.filter;save();renderApp();return}const a=el.dataset.action,id=el.dataset.id;if(a==='theme'){N.state.theme=N.state.theme==='dark'?'light':'dark';save();renderApp()}else if(a==='profile')show('profile');else if(a==='matches')show('matches');else if(a==='continue'||a==='stage')continueLoop();else if(a==='close')closeModal();else if(a==='briefing')openBriefing(id);else if(a==='thesis')openThesis(id);else if(a==='match')openBriefing(id);else if(a==='diagnostic'){N.state.diagnostic={completed:true,answers:[Number(el.dataset.value)],lastAt:N.util.now()};save();closeModal();renderDynamic()}else if(a==='complete-replay')completeReplay(id);else if(a==='ask')ask();else if(a==='language'){const locales=N.i18n?N.i18n.available().map(item=>item.locale):['en','ru','uk'];const index=locales.indexOf(N.state.language);const next=locales[(index+1+locales.length)%locales.length]||'uk';if(N.i18n)N.i18n.setLanguage(next);else{N.state.language=next;save()}renderApp()}else if(a==='export')exportData();else if(a==='import')importData();else if(a==='confirm-import'){localStorage.setItem(N.config.backupKey,JSON.stringify(N.state));N.state=pendingImport.state;N.storage.save({backup:false});pendingImport=null;closeModal();renderApp();toast(N.t('restored'))}else if(a==='health')health();else if(a==='reset')openModal(N.t('resetConfirm'),`<p>${esc(N.t('resetBody'))}</p><div class="actions"><button class="secondary" data-action="close">${esc(N.t('cancel'))}</button><button class="primary" data-action="confirm-reset">${esc(N.t('confirm'))}</button></div>`);else if(a==='confirm-reset'){N.storage.reset();closeModal();renderApp()}else if(a==='start'){N.state.onboardingSeen=true;save();closeModal();continueLoop()}else if(a==='reload')location.reload()});document.addEventListener('change',e=>{if(e.target.matches('[data-language-select]')){if(N.i18n?.setLanguage(e.target.value))renderApp()}});document.addEventListener('velqor:localeschange',()=>{if(!initialRender)renderApp()});document.addEventListener('submit',e=>{if(e.target.id==='thesisForm'){e.preventDefault();saveThesis(e.target)}});document.addEventListener('input',e=>{if(e.target.name==='confidence')$('#confOut').textContent=`${e.target.value}%`});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('open'))closeModal();if(e.key==='Tab'&&$('#modal').classList.contains('open')){const f=$$('#modal button,#modal textarea,#modal input').filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const first=f[0],last=f.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}})}
   function setupPwa(){if(!('serviceWorker'in navigator))return;navigator.serviceWorker.register('./sw-v52.js').then(reg=>{if(reg.waiting)$('#updateBar').hidden=false;reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)$('#updateBar').hidden=false})})}).catch(console.warn);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!sessionStorage.getItem('noviq-reloaded')){sessionStorage.setItem('noviq-reloaded','1');location.reload()}})}
   let initialRender=true;function renderApp(){document.body.innerHTML=appMarkup();renderDynamic();if(initialRender){initialRender=false;onboarding()}}
-  bind();renderApp();setupPwa();
+  bind();renderApp();setupPwa();void loadRemoteMatches();
+  window.setInterval(()=>{if(document.visibilityState==='visible')void loadRemoteMatches()},60_000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadRemoteMatches()});
 })();

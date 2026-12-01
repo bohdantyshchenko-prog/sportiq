@@ -13,6 +13,7 @@ The product is being developed as a 12-month, gated programme. The sequence prio
 - [12-month roadmap](docs/VELQOR_12_MONTH_ROADMAP.md)
 - [6.7 engineering baseline](docs/VELQOR_6_7_BASELINE.md)
 - [6.5–6.7 implementation notes](docs/VELQOR_6_5_TO_6_7_IMPLEMENTATION.md)
+- [6.8 sports provider and geospatial recommendations](docs/SPORTS_PROVIDER_SETUP.md)
 
 
 VELQOR 6.7 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
@@ -32,9 +33,9 @@ Bundled fixtures and signals are curated demonstration content. They are clearly
 9. Sports Twin (local behavior summary)
 10. World Snapshot & Activity
 
-## Match Intelligence
+## Match Intelligence and Sports Data (6.8)
 
-The 6.5–6.7 implementation adds evidence-gated factor scoring, confidence and uncertainty separation, conditional scenarios, and a phase-based match timeline. Provider events are rendered only with verified provenance; analyst notes remain local. The current bundled fixtures still have no connected provider or venue coordinates, so they do not produce live events or proximity-based venue recommendations. See [6.5–6.7 implementation notes](docs/VELQOR_6_5_TO_6_7_IMPLEMENTATION.md).
+The 6.5–6.7 implementation adds evidence-gated factor scoring, confidence and uncertainty separation, conditional scenarios, and a phase-based match timeline. The 6.8 backend adds a Sportmonks fixture adapter, normalized Team/Venue/Competition entities, stadium coordinates, event provenance, provider-backed Match Center loading and explainable regional ranking. The frontend keeps curated demo fixtures when the provider is unavailable or the publication-rights gate is disabled. Provider events are rendered only with verified provenance; analyst notes remain local. The current bundled fixtures still have no connected provider or venue coordinates, so they do not produce live events or proximity-based venue recommendations. See [6.5–6.7 implementation notes](docs/VELQOR_6_5_TO_6_7_IMPLEMENTATION.md).
 
 Match Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
 
@@ -52,7 +53,7 @@ Match Center cards open a responsive detail overlay with tactical-profile hypoth
 - Match Intelligence: a conceptual three-zone tactical board, explicitly not a depiction of actual player positions or match events.
 - Profile: local-only progress counters for loops, theses, replays and calibration.
 
-The added layer is presentation and local interaction only. It does not add a sports-data provider, AI backend, live feed or predictive probabilities.
+The presentation layer remains compatible with the local demo fallback. A real provider feed is available only after the backend is configured and the provider's publication rights are explicitly approved. No AI prediction or win probability is derived from fixture presence alone.
 
 ## Product capabilities
 

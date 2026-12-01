@@ -10,7 +10,9 @@
   if (!Array.isArray(N.state.timelineObservations)) N.state.timelineObservations = [];
 
   function verifiedEvents(match) {
-    const events = match && match.timeline && Array.isArray(match.timeline.events) ? match.timeline.events : [];
+    const payloadMetadata = match && match.payload && match.payload._velqor;
+    const events = match && match.timeline && Array.isArray(match.timeline.events) ? match.timeline.events
+      : payloadMetadata && payloadMetadata.timeline && Array.isArray(payloadMetadata.timeline.events) ? payloadMetadata.timeline.events : [];
     return events.filter(event => {
       const provenance = event && event.provenance || {};
       return provenance.mode === 'provider' && provenance.verified === true &&
@@ -78,6 +80,22 @@
       '<ul>' + (reasons || '<li>—</li>') + '</ul><p>' + escape(t('intelligence.noProvider')) + '</p></details></section>';
   }
 
+  function statisticsHtmlForTeams(rows, teamLabel, escape, t) {
+    const grouped = new Map();
+    for (const item of rows) {
+      const key = String(item.participantId);
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(item);
+    }
+    return Array.from(grouped.entries()).map(([teamId, items]) =>
+      '<article class="v67-stat-team"><b>' + escape(teamLabel(teamId)) + '</b>' +
+      items.map(item => '<div class="v67-stat-row"><span>' + escape(item.name) +
+        '</span><strong>' + escape(item.value == null ? '—' : item.value) + '</strong></div>').join('') +
+      '<small>' + escape(items[0]?.provenance.source || t('intelligence.providerSource')) +
+      ' · ' + escape(items[0]?.provenance.retrievedAt || '') + '</small></article>'
+    ).join('');
+  }
+
   function renderTimeline(panel, match, selectedPhase) {
     const root = panel.querySelector('[data-v67-timeline]');
     if (!root) return;
@@ -86,6 +104,35 @@
     const providerEvents = verifiedEvents(match).filter(event => phase === 'all' || phaseOf(event) === phase);
     const notes = N.state.timelineObservations.filter(note => note.matchId === match.id &&
       (phase === 'all' || note.phase === phase));
+    const payloadMetadata = match.payload && match.payload._velqor || {};
+    const hasApprovedProvenance = item => {
+      const p = item && item.provenance || {};
+      return p.mode === 'provider' && p.verified === true &&
+        p.licenseReviewStatus === 'approved' && Boolean(p.providerKey) &&
+        Boolean(p.providerRecordId) && Boolean(p.source) && Boolean(p.retrievedAt);
+    };
+    const lineups = (match.lineups || payloadMetadata.lineups || []).filter(hasApprovedProvenance);
+    const unavailablePlayers = (match.unavailablePlayers || payloadMetadata.unavailablePlayers || []).filter(hasApprovedProvenance);
+    const teamStatistics = (match.teamStatistics || payloadMetadata.teamStatistics || []).filter(hasApprovedProvenance);
+    const homeProviderId = String(match.homeTeamRef?.providerTeamId || match.homeTeamRef?.id || '');
+    const awayProviderId = String(match.awayTeamRef?.providerTeamId || match.awayTeamRef?.id || '');
+    const teamLabel = id => String(id) === homeProviderId ? (match.home || t('intelligence.providerHome'))
+      : String(id) === awayProviderId ? (match.away || t('intelligence.providerAway')) : t('intelligence.providerSource');
+    const lineupHtml = lineups.length ? lineups.map(item =>
+      '<article class="v67-fact-row"><b>' + escape(item.playerName || '—') + '</b><span>' +
+      escape(teamLabel(item.teamId)) + ' · ' + escape(item.role || item.position || '—') +
+      (item.jerseyNumber != null ? ' · #' + escape(item.jerseyNumber) : '') +
+      '</span><small>' + escape(item.provenance.source) + ' · ' + escape(item.provenance.retrievedAt) + '</small></article>'
+    ).join('') : '<p class="v67-empty">' + escape(t('intelligence.providerNoLineups')) + '</p>';
+    const unavailableHtml = unavailablePlayers.length ? unavailablePlayers.map(item =>
+      '<article class="v67-fact-row"><b>' + escape(item.playerName || '—') + '</b><span>' +
+      escape(teamLabel(item.teamId || '')) + ' · ' + escape(item.status || item.reason || '—') +
+      (item.expectedReturn ? ' · ' + escape(item.expectedReturn) : '') +
+      '</span><small>' + escape(item.provenance.source) + ' · ' + escape(item.provenance.retrievedAt) + '</small></article>'
+    ).join('') : '<p class="v67-empty">' + escape(t('intelligence.providerNoUnavailable')) + '</p>';
+    const statisticsHtml = teamStatistics.length ? statisticsHtmlForTeams(teamStatistics, teamLabel, escape, t)
+      : '<p class="v67-empty">' + escape(t('intelligence.providerNoStatistics')) + '</p>';
+    const hasProviderFacts = lineups.length || unavailablePlayers.length || teamStatistics.length;
     const eventHtml = providerEvents.length ? providerEvents.map(event => {
       const time = event.minute != null ? String(event.minute) + '′' : event.at || '';
       const provenance = event.provenance || {};
@@ -99,7 +146,12 @@
       '</time><span class="v67-phase-tag">' + escape(t(phaseLabels[note.phase])) +
       '</span><p>' + escape(note.text) + '</p></article>').join('')
       : '<p class="v67-empty">' + escape(t('timeline.emptyNotes')) + '</p>';
-    root.innerHTML = '<div class="v67-heading"><div><p class="v67-kicker">' + escape(t('timeline.kicker')) + '</p><h3>' +
+    root.innerHTML = (hasProviderFacts ? '<section class="v67-provider-facts"><div class="v67-heading"><div><p class="v67-kicker">' +
+      escape(t('intelligence.providerFacts')) + '</p></div></div>' +
+      '<h4>' + escape(t('intelligence.providerLineups')) + '</h4><div class="v67-fact-list">' + lineupHtml + '</div>' +
+      '<h4>' + escape(t('intelligence.providerUnavailable')) + '</h4><div class="v67-fact-list">' + unavailableHtml + '</div>' +
+      '<h4>' + escape(t('intelligence.providerStatistics')) + '</h4><div class="v67-stats-grid">' + statisticsHtml + '</div></section>' : '') +
+      '<div class="v67-heading"><div><p class="v67-kicker">' + escape(t('timeline.kicker')) + '</p><h3>' +
       escape(t('timeline.title')) + '</h3></div></div><div class="v67-tabs">' +
       ['all', ...phases].map(item => '<button type="button" data-v67-phase="' + item + '" class="' +
         (phase === item ? 'active' : '') + '">' + escape(item === 'all' ? t('timeline.all') : t(phaseLabels[item])) +

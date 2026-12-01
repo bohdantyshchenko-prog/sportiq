@@ -7,8 +7,10 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import OpenAI from 'openai';
 import webpush from 'web-push';
 import { z } from 'zod';
+import { normalizeSportmonksFixture, type NormalizedSportsFixture } from './sports-provider.js';
+import { rankMatchRecommendations } from './sports-recommendations.js';
 
-const VERSION = '6.7.0';
+const VERSION = '6.8.0';
 const env = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(8080),
@@ -18,8 +20,13 @@ const env = z.object({
   SUPABASE_URL: z.string().url(),
   SUPABASE_JWT_ISSUER: z.string().url(),
   SUPABASE_JWT_AUDIENCE: z.string().default('authenticated'),
+  SPORTS_PROVIDER: z.enum(['football-data', 'sportmonks']).default('football-data'),
+  SPORTS_DATA_PUBLICATION_APPROVED: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
+  SPORTS_IMAGES_PUBLICATION_APPROVED: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
   FOOTBALL_DATA_BASE_URL: z.string().url().default('https://api.football-data.org/v4'),
   FOOTBALL_DATA_TOKEN: z.string().optional().default(''),
+  SPORTMONKS_BASE_URL: z.string().url().default('https://api.sportmonks.com/v3/football'),
+  SPORTMONKS_TOKEN: z.string().optional().default(''),
   OPENAI_API_KEY: z.string().optional().default(''),
   OPENAI_MODEL: z.string().default('gpt-5-mini'),
   VAPID_PUBLIC_KEY: z.string().optional().default(''),
@@ -100,7 +107,8 @@ const profilePatchSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
   avatarSeed: z.string().trim().max(80).nullable().optional(),
   favoriteTeam: z.string().trim().max(100).nullable().optional(),
-  locale: z.enum(['ru', 'uk', 'en']).optional(),
+  locale: z.string().trim().max(35).regex(/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/)
+    .transform(value => Intl.getCanonicalLocales(value)[0] ?? value).optional(),
   theme: z.enum(['dark', 'light']).optional(),
   timezone: z.string().trim().min(1).max(80).optional(),
   sportsIQ: z.number().int().min(0).max(1_000_000).optional()
@@ -192,20 +200,44 @@ const ensureMatch = async (tx: Prisma.TransactionClient, id: string) => {
 
 const sportsRequest = async (path: string) => {
   if (!env.FOOTBALL_DATA_TOKEN) throw notConfigured('SPORTS_PROVIDER_NOT_CONFIGURED');
-  const response = await fetch(`${env.FOOTBALL_DATA_BASE_URL}${path}`, {
+  if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED');
+  const response = await fetch(env.FOOTBALL_DATA_BASE_URL + path, {
     headers: { 'X-Auth-Token': env.FOOTBALL_DATA_TOKEN, Accept: 'application/json' },
     signal: AbortSignal.timeout(8_000)
   });
   if (!response.ok) {
-    throw Object.assign(new Error(`SPORTS_PROVIDER_${response.status}`), {
-      statusCode: response.status === 429 ? 503 : 502
+    throw Object.assign(new Error('SPORTS_PROVIDER_REQUEST_FAILED'), {
+      statusCode: response.status === 429 || response.status === 403 ? 503 : 502
     });
   }
   return response.json() as Promise<Record<string, unknown>>;
 };
 
+let sportmonksRetryAt = 0;
+const sportmonksRequest = async (path: string) => {
+  if (!env.SPORTMONKS_TOKEN) throw notConfigured('SPORTS_PROVIDER_NOT_CONFIGURED');
+  if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED');
+  if (Date.now() < sportmonksRetryAt) throw Object.assign(new Error('SPORTS_PROVIDER_BACKOFF'), { statusCode: 503 });
+  const base = env.SPORTMONKS_BASE_URL.replace(/\/$/, '');
+  const response = await fetch(base + path, {
+    headers: { Authorization: env.SPORTMONKS_TOKEN, Accept: 'application/json' },
+    signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) {
+    sportmonksRetryAt = Date.now() + (
+      response.status === 429 ? 60_000 :
+      response.status === 401 || response.status === 403 ? 300_000 : 15_000
+    );
+    throw Object.assign(new Error('SPORTS_PROVIDER_REQUEST_FAILED'), {
+      statusCode: response.status === 429 || response.status === 403 ? 503 : response.status === 401 ? 503 : 502
+    });
+  }
+  sportmonksRetryAt = 0;
+  return response.json() as Promise<Record<string, unknown>>;
+};
+
 const normalizeMatch = (match: any): Prisma.MatchUncheckedCreateInput => ({
-  id: `fd-${String(match.id)}`,
+  id: 'football-data:match:' + String(match.id),
   provider: 'football-data',
   providerMatchId: String(match.id),
   tournament: String(match.competition?.name ?? 'Unknown'),
@@ -213,14 +245,244 @@ const normalizeMatch = (match: any): Prisma.MatchUncheckedCreateInput => ({
   awayTeam: String(match.awayTeam?.name ?? 'Away'),
   startsAt: new Date(match.utcDate),
   status: String(match.status ?? 'SCHEDULED').toLowerCase(),
+  competitionCountry: typeof match.competition?.area?.name === 'string' ? match.competition.area.name : null,
+  competitionCountryCode: typeof match.competition?.area?.code === 'string' ? match.competition.area.code : null,
   payload: match as Prisma.InputJsonValue
 });
+
+const sportmonksCache = new Map<string, { expiresAt: number; fixtures: NormalizedSportsFixture[] }>();
+const sportmonksInflight = new Map<string, Promise<NormalizedSportsFixture[]>>();
+const SPORTMONKS_CACHE_TTL_MS = 180_000;
+const SPORTMONKS_MAX_PAGES = 3;
+
+const fetchSportmonksFixtures = async (from: string, to: string): Promise<NormalizedSportsFixture[]> => {
+  if (!env.SPORTMONKS_TOKEN) throw notConfigured('SPORTS_PROVIDER_NOT_CONFIGURED');
+  if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED');
+  const key = from + ':' + to;
+  const cached = sportmonksCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.fixtures;
+  const active = sportmonksInflight.get(key);
+  if (active) return active;
+
+  const pending = (async () => {
+    const fixtures: NormalizedSportsFixture[] = [];
+    for (let page = 1; page <= SPORTMONKS_MAX_PAGES; page += 1) {
+      const query = new URLSearchParams({
+        include: 'participants.country;venue.country;league.country;state;scores;statistics.type;lineups.player;lineups.type;lineups.position;lineups.details.type;events.type;events.player;events.relatedPlayer;sidelined.player;sidelined.sideline',
+        per_page: '50',
+        page: String(page),
+        timezone: 'UTC'
+      });
+      const response = await sportmonksRequest(
+        '/fixtures/between/' + encodeURIComponent(from) + '/' + encodeURIComponent(to) + '?' + query.toString()
+      );
+      const rows = Array.isArray(response.data) ? response.data : [];
+      const retrievedAt = new Date();
+      for (const row of rows) {
+        const normalized = normalizeSportmonksFixture(row, {
+          retrievedAt,
+          publicationApproved: env.SPORTS_DATA_PUBLICATION_APPROVED,
+          sourceBaseUrl: env.SPORTMONKS_BASE_URL
+        });
+        if (normalized) fixtures.push(normalized);
+      }
+      const meta = typeof response.meta === 'object' && response.meta !== null
+        ? response.meta as Record<string, unknown> : {};
+      const pagination = typeof meta.pagination === 'object' && meta.pagination !== null
+        ? meta.pagination as Record<string, unknown> : meta;
+      const hasMore = Boolean(pagination.has_more ?? pagination.has_more_pages);
+      if (!hasMore || rows.length === 0) break;
+    }
+    await persistSportmonksFixtures(fixtures);
+    sportmonksCache.set(key, { expiresAt: Date.now() + SPORTMONKS_CACHE_TTL_MS, fixtures });
+    return fixtures;
+  })();
+  sportmonksInflight.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    sportmonksInflight.delete(key);
+  }
+};
+
+const stripUnapprovedImageFields = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(stripUnapprovedImageFields);
+  if (!value || typeof value !== 'object') return value;
+  const imageFields = new Set(['image_path', 'image_url', 'imageurl', 'logo_url', 'logourl', 'photo_url', 'photourl']);
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>)
+    .filter(([key]) => !imageFields.has(key.toLowerCase()))
+    .map(([key, item]) => [key, stripUnapprovedImageFields(item)]));
+};
+
+const persistSportmonksFixtures = async (fixtures: NormalizedSportsFixture[]) => {
+  await prisma.$transaction(async tx => {
+    for (const fixture of fixtures) {
+      for (const team of [fixture.homeTeam, fixture.awayTeam]) {
+        await tx.team.upsert({
+          where: { id: team.id },
+          create: {
+            ...team,
+            logoUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? team.logoUrl : null
+          },
+          update: {
+            name: team.name, shortName: team.shortName, country: team.country,
+            countryCode: team.countryCode, logoUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? team.logoUrl : null
+          }
+        });
+      }
+      if (fixture.venue) {
+        await tx.venue.upsert({
+          where: { id: fixture.venue.id },
+          create: {
+            ...fixture.venue,
+            imageUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.venue.imageUrl : null
+          },
+          update: {
+            name: fixture.venue.name, city: fixture.venue.city, country: fixture.venue.country,
+            countryCode: fixture.venue.countryCode, address: fixture.venue.address,
+            latitude: fixture.venue.latitude, longitude: fixture.venue.longitude,
+            capacity: fixture.venue.capacity, surface: fixture.venue.surface,
+            imageUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.venue.imageUrl : null, coordinatesSource: fixture.venue.coordinatesSource
+          }
+        });
+      }
+      if (fixture.competition) {
+        await tx.competition.upsert({
+          where: { id: fixture.competition.id },
+          create: {
+            ...fixture.competition,
+            logoUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.competition.logoUrl : null
+          },
+          update: {
+            name: fixture.competition.name, country: fixture.competition.country,
+            countryCode: fixture.competition.countryCode,
+            logoUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.competition.logoUrl : null
+          }
+        });
+      }
+      const rawFixture = env.SPORTS_IMAGES_PUBLICATION_APPROVED
+        ? fixture.raw
+        : stripUnapprovedImageFields(fixture.raw);
+      const payload = {
+        ...(rawFixture as Record<string, unknown>),
+        _velqor: {
+          provenance: fixture.provenance,
+          timeline: { events: fixture.timelineEvents },
+          lineups: fixture.lineups,
+          unavailablePlayers: fixture.unavailablePlayers,
+          teamStatistics: fixture.teamStatistics,
+          source: 'sportmonks'
+        }
+      } as Prisma.InputJsonValue;
+      await tx.match.upsert({
+        where: { id: fixture.id },
+        create: {
+          id: fixture.id, provider: fixture.provider, providerMatchId: fixture.providerMatchId,
+          tournament: fixture.tournament, homeTeam: fixture.homeTeam.name, awayTeam: fixture.awayTeam.name,
+          startsAt: fixture.startsAt, status: fixture.status, homeScore: fixture.homeScore, awayScore: fixture.awayScore,
+          competitionCountry: fixture.competitionCountry, competitionCountryCode: fixture.competitionCountryCode,
+          homeTeamRefId: fixture.homeTeam.id, awayTeamRefId: fixture.awayTeam.id,
+          venueRefId: fixture.venue?.id ?? null, competitionRefId: fixture.competition?.id ?? null, payload
+        },
+        update: {
+          tournament: fixture.tournament, homeTeam: fixture.homeTeam.name, awayTeam: fixture.awayTeam.name,
+          startsAt: fixture.startsAt, status: fixture.status, homeScore: fixture.homeScore, awayScore: fixture.awayScore,
+          competitionCountry: fixture.competitionCountry, competitionCountryCode: fixture.competitionCountryCode,
+          homeTeamRefId: fixture.homeTeam.id, awayTeamRefId: fixture.awayTeam.id,
+          venueRefId: fixture.venue?.id ?? null, competitionRefId: fixture.competition?.id ?? null, payload
+        }
+      });
+    }
+  });
+};
+
+const SPORTMONKS_LIVE_CACHE_MS = 15_000;
+let sportmonksLiveCache: { expiresAt: number; fixtures: NormalizedSportsFixture[] } | null = null;
+let sportmonksLiveInflight: Promise<NormalizedSportsFixture[]> | null = null;
+
+const fetchSportmonksLiveScores = async (): Promise<NormalizedSportsFixture[]> => {
+  if (!env.SPORTMONKS_TOKEN) throw notConfigured('SPORTS_PROVIDER_NOT_CONFIGURED');
+  if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED');
+  if (sportmonksLiveCache && sportmonksLiveCache.expiresAt > Date.now()) return sportmonksLiveCache.fixtures;
+  if (sportmonksLiveInflight) return sportmonksLiveInflight;
+
+  sportmonksLiveInflight = (async () => {
+    const query = new URLSearchParams({
+      include: 'participants.country;venue.country;league.country;state;scores;events.type;events.player;events.relatedPlayer;statistics.type;lineups.player;lineups.type;lineups.position;lineups.details.type;sidelined.player;sidelined.sideline',
+      timezone: 'UTC'
+    });
+    const response = await sportmonksRequest('/livescores/inplay?' + query.toString());
+    const rows = Array.isArray(response.data) ? response.data : [];
+    const retrievedAt = new Date();
+    const fixtures = rows.flatMap(row => {
+      const normalized = normalizeSportmonksFixture(row, {
+        retrievedAt,
+        publicationApproved: env.SPORTS_DATA_PUBLICATION_APPROVED,
+        sourceBaseUrl: env.SPORTMONKS_BASE_URL
+      });
+      return normalized ? [normalized] : [];
+    });
+    await persistSportmonksFixtures(fixtures);
+    sportmonksLiveCache = { expiresAt: Date.now() + SPORTMONKS_LIVE_CACHE_MS, fixtures };
+    return fixtures;
+  })();
+
+  try {
+    return await sportmonksLiveInflight;
+  } finally {
+    sportmonksLiveInflight = null;
+  }
+};
+
+const matchInclude = {
+  homeTeamRef: true,
+  awayTeamRef: true,
+  venueRef: true,
+  competitionRef: true
+} as const;
+
+const loadMatchesForRange = async (from: string, to: string) => {
+  if (env.SPORTS_PROVIDER === 'sportmonks') {
+    await fetchSportmonksFixtures(from, to);
+    return prisma.match.findMany({
+      where: { provider: 'sportmonks', startsAt: { gte: new Date(from + 'T00:00:00.000Z'), lte: new Date(to + 'T23:59:59.999Z') } },
+      include: matchInclude,
+      orderBy: { startsAt: 'asc' },
+      take: 300
+    });
+  }
+  const data = await sportsRequest('/matches?dateFrom=' + encodeURIComponent(from) + '&dateTo=' + encodeURIComponent(to));
+  const matches = Array.isArray(data.matches) ? (data.matches as any[]).map(normalizeMatch) : [];
+  for (const match of matches) {
+    await prisma.match.upsert({ where: { id: match.id }, update: match, create: match });
+  }
+  return prisma.match.findMany({
+    where: { provider: 'football-data', startsAt: { gte: new Date(from + 'T00:00:00.000Z'), lte: new Date(to + 'T23:59:59.999Z') } },
+    include: matchInclude,
+    orderBy: { startsAt: 'asc' },
+    take: 300
+  });
+};
+
+const haversineDistance = (latitude: number, longitude: number, venueLatitude: number, venueLongitude: number) => {
+  const radians = (value: number) => value * Math.PI / 180;
+  const dLat = radians(venueLatitude - latitude);
+  const dLon = radians(venueLongitude - longitude);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(latitude)) * Math.cos(radians(venueLatitude)) * Math.sin(dLon / 2) ** 2;
+  return 6371.0088 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
 
 app.get('/health', async () => ({
   status: 'ok',
   version: VERSION,
   integrations: {
-    sports: Boolean(env.FOOTBALL_DATA_TOKEN),
+    sports: env.SPORTS_PROVIDER === 'sportmonks'
+      ? Boolean(env.SPORTMONKS_TOKEN && env.SPORTS_DATA_PUBLICATION_APPROVED) && Date.now() >= sportmonksRetryAt
+      : Boolean(env.FOOTBALL_DATA_TOKEN && env.SPORTS_DATA_PUBLICATION_APPROVED),
+    sportsProvider: env.SPORTS_PROVIDER,
+    sportsPublicationApproved: env.SPORTS_PROVIDER === 'sportmonks' ? env.SPORTS_DATA_PUBLICATION_APPROVED : null,
+    sportsImagesPublicationApproved: env.SPORTMONKS_TOKEN ? env.SPORTS_IMAGES_PUBLICATION_APPROVED : null,
+    sportsGeospatial: env.SPORTS_PROVIDER === 'sportmonks' && Boolean(env.SPORTMONKS_TOKEN && env.SPORTS_DATA_PUBLICATION_APPROVED) && Date.now() >= sportmonksRetryAt,
     ai: Boolean(openai),
     push: pushConfigured
   },
@@ -405,18 +667,98 @@ app.get('/v1/matches', async (request, reply) => {
   if (fromDate > toDate || toDate.getTime() - fromDate.getTime() > 31 * 86_400_000) {
     return reply.code(400).send({ error: 'INVALID_DATE_RANGE' });
   }
-  const data = await sportsRequest(`/matches?dateFrom=${encodeURIComponent(from)}&dateTo=${encodeURIComponent(to)}`);
-  const matches = Array.isArray((data as any).matches) ? (data as any).matches.map(normalizeMatch) : [];
-  for (const match of matches) {
-    await prisma.match.upsert({ where: { id: match.id }, update: match, create: match });
+  const matches = await loadMatchesForRange(from, to);
+  return {
+    data: matches,
+    source: env.SPORTS_PROVIDER,
+    generatedAt: new Date().toISOString(),
+    dataRightsApproved: env.SPORTS_PROVIDER === 'sportmonks' ? env.SPORTS_DATA_PUBLICATION_APPROVED : null
+  };
+});
+
+app.get('/v1/livescores', async () => {
+  if (env.SPORTS_PROVIDER !== 'sportmonks') {
+    return { data: [], source: env.SPORTS_PROVIDER, generatedAt: new Date().toISOString() };
   }
-  return { data: matches, source: 'football-data', generatedAt: new Date().toISOString() };
+  const fixtures = await fetchSportmonksLiveScores();
+  const ids = fixtures.map(fixture => fixture.id);
+  const data = ids.length ? await prisma.match.findMany({
+    where: { id: { in: ids } },
+    include: matchInclude,
+    orderBy: { startsAt: 'asc' }
+  }) : [];
+  return { data, source: 'sportmonks', generatedAt: new Date().toISOString() };
 });
 
 app.get('/v1/matches/:id', async (request, reply) => {
   const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
-  const match = await prisma.match.findUnique({ where: { id } });
+  const match = await prisma.match.findUnique({ where: { id }, include: matchInclude });
   return match ?? reply.code(404).send({ error: 'MATCH_NOT_FOUND' });
+});
+
+app.get('/v1/teams/:id', async (request, reply) => {
+  const { id } = z.object({ id: z.string().min(1).max(180) }).parse(request.params);
+  const team = await prisma.team.findUnique({ where: { id } });
+  return team ?? reply.code(404).send({ error: 'TEAM_NOT_FOUND' });
+});
+
+app.get('/v1/venues/:id', async (request, reply) => {
+  const { id } = z.object({ id: z.string().min(1).max(180) }).parse(request.params);
+  const venue = await prisma.venue.findUnique({ where: { id } });
+  return venue ?? reply.code(404).send({ error: 'VENUE_NOT_FOUND' });
+});
+
+app.post('/v1/recommendations', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async request => {
+  const input = z.object({
+    countryCode: z.string().trim().regex(/^[A-Za-z]{2}$/).transform(value => value.toUpperCase()).optional(),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+    radiusKm: z.number().int().min(1).max(500).default(100)
+  }).strict().parse(request.body ?? {});
+  if ((input.latitude === undefined) !== (input.longitude === undefined)) {
+    throw Object.assign(new Error('LOCATION_COORDINATES_INCOMPLETE'), { statusCode: 400 });
+  }
+  const profile = await ensureProfile(request.user);
+  const from = new Date().toISOString().slice(0, 10);
+  const to = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
+  const matches = await loadMatchesForRange(from, to);
+  const ranked = rankMatchRecommendations(matches.map(match => ({
+    id: match.id,
+    homeTeam: { name: match.homeTeamRef?.name ?? match.homeTeam },
+    awayTeam: { name: match.awayTeamRef?.name ?? match.awayTeam },
+    startsAt: match.startsAt,
+    status: match.status,
+    tournament: match.tournament,
+    competitionCountryCode: match.competitionCountryCode ?? match.competitionRef?.countryCode ?? null,
+    venue: match.venueRef ? {
+      name: match.venueRef.name,
+      city: match.venueRef.city,
+      latitude: match.venueRef.latitude,
+      longitude: match.venueRef.longitude
+    } : null
+  })), {
+    favoriteTeam: profile.favoriteTeam,
+    countryCode: input.countryCode,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    radiusKm: input.radiusKm
+  }, 10);
+  return {
+    data: ranked.map(item => ({
+      id: item.match.id,
+      home: item.match.homeTeam.name,
+      away: item.match.awayTeam.name,
+      tournament: item.match.tournament,
+      status: item.match.status,
+      startsAt: item.match.startsAt.toISOString(),
+      venue: item.match.venue,
+      score: item.score,
+      distanceKm: item.distanceKm,
+      reasonCodes: item.reasonCodes
+    })),
+    generatedAt: new Date().toISOString(),
+    locationStored: false
+  };
 });
 
 app.post('/v1/theses', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async request => {

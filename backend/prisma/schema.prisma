@@ -34,13 +34,87 @@ model Match {
   awayTeam        String
   startsAt        DateTime
   status          String
-  payload         Json
-  updatedAt       DateTime @updatedAt
-  theses          Thesis[]
+  payload             Json
+  homeScore           Int?
+  awayScore           Int?
+  competitionCountry  String?
+  competitionCountryCode String?
+  homeTeamRefId       String?
+  awayTeamRefId       String?
+  venueRefId          String?
+  competitionRefId    String?
+  updatedAt           DateTime @updatedAt
+  theses              Thesis[]
+  homeTeamRef         Team?        @relation("MatchHomeTeam", fields: [homeTeamRefId], references: [id], onDelete: SetNull)
+  awayTeamRef         Team?        @relation("MatchAwayTeam", fields: [awayTeamRefId], references: [id], onDelete: SetNull)
+  venueRef            Venue?       @relation(fields: [venueRefId], references: [id], onDelete: SetNull)
+  competitionRef      Competition? @relation(fields: [competitionRefId], references: [id], onDelete: SetNull)
 
   @@unique([provider, providerMatchId])
   @@index([startsAt])
   @@index([status, startsAt])
+  @@index([homeTeamRefId, startsAt])
+  @@index([awayTeamRefId, startsAt])
+  @@index([venueRefId, startsAt])
+  @@index([competitionRefId, startsAt])
+}
+
+model Team {
+  id             String   @id
+  provider       String
+  providerTeamId String
+  name           String
+  shortName      String?
+  country        String?
+  countryCode    String?
+  logoUrl        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  homeMatches    Match[]  @relation("MatchHomeTeam")
+  awayMatches    Match[]  @relation("MatchAwayTeam")
+
+  @@unique([provider, providerTeamId])
+  @@index([countryCode, name])
+}
+
+model Venue {
+  id                 String   @id
+  provider           String
+  providerVenueId    String
+  name               String
+  city               String?
+  country            String?
+  countryCode        String?
+  address            String?
+  latitude           Float?
+  longitude          Float?
+  capacity           Int?
+  surface            String?
+  imageUrl           String?
+  coordinatesSource  String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  matches            Match[]
+
+  @@unique([provider, providerVenueId])
+  @@index([countryCode, city])
+  @@index([latitude, longitude])
+}
+
+model Competition {
+  id                    String   @id
+  provider              String
+  providerCompetitionId String
+  name                  String
+  country               String?
+  countryCode           String?
+  logoUrl               String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  matches               Match[]
+
+  @@unique([provider, providerCompetitionId])
+  @@index([countryCode, name])
 }
 
 model Thesis {
