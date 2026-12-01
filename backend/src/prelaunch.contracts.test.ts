@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const source = fs.readFileSync(new URL('./main.ts', import.meta.url), 'utf8');
 const schema = fs.readFileSync(new URL('../prisma/schema.prisma', import.meta.url), 'utf8');
+const provider = fs.readFileSync(new URL('./sports-provider.ts', import.meta.url), 'utf8');
 
 describe('NOVIQ 6.1 prelaunch backend contracts', () => {
   it('binds authenticated records to the JWT user', () => {
@@ -33,6 +34,37 @@ describe('NOVIQ 6.1 prelaunch backend contracts', () => {
     expect(source).toContain("SPORTS_PROVIDER_NOT_CONFIGURED");
     expect(source).toContain("AI_NOT_CONFIGURED");
     expect(source).toContain("PUSH_NOT_CONFIGURED");
+  });
+
+  it('keeps provider publication disabled until the operator explicitly approves the license', () => {
+    expect(source).toContain("SPORTS_DATA_PUBLICATION_APPROVED: z.enum(['true', 'false']).default('false')");
+    expect(source).toContain("const sportsRequest = async (path: string) =>");
+    expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
+    expect(source).toContain("sportsGeospatial: env.SPORTS_PROVIDER === 'sportmonks'");
+    expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
+    expect(source).toContain("SPORTS_IMAGES_PUBLICATION_APPROVED: z.enum(['true', 'false']).default('false')");
+    expect(source).toContain("logoUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? team.logoUrl : null");
+    expect(source).toContain("const stripUnapprovedImageFields =");
+    expect(source).toContain("...(rawFixture as Record<string, unknown>)");
+    expect(source).toContain("imageUrl: env.SPORTS_IMAGES_PUBLICATION_APPROVED ? fixture.venue.imageUrl : null");
+    expect(source).toContain("if (!env.SPORTS_DATA_PUBLICATION_APPROVED) throw notConfigured('SPORTS_DATA_PUBLICATION_NOT_APPROVED')");
+    expect(provider).toContain("licenseReviewStatus: options.publicationApproved ? 'approved' : 'pending'");
+    expect(source).toContain("ranked.map(item => ({");
+    expect(source).toContain("locationStored: false");
+  });
+
+  it('normalizes reusable team, venue and competition entities with explicit coordinates', () => {
+    expect(schema).toContain('model Team {');
+    expect(schema).toContain('model Venue {');
+    expect(schema).toContain('model Competition {');
+    expect(schema).toContain('latitude           Float?');
+    expect(schema).toContain('longitude          Float?');
+    expect(source).toContain("app.get('/v1/teams/:id'");
+    expect(source).toContain("app.get('/v1/venues/:id'");
+    expect(source).toContain("app.get('/v1/livescores'");
+    expect(source).toContain("'/livescores/inplay?'");
+    expect(source).toContain("lineups.position;lineups.details.type");
+    expect(source).toContain("sidelined.sideline");
   });
 
   it('keeps API responses non-cacheable and validates JWT subject as UUID', () => {

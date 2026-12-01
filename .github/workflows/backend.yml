@@ -1,4 +1,4 @@
-name: NOVIQ Backend
+name: VELQOR Backend
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
       - 'backend/**'
       - '.github/workflows/backend.yml'
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - 'backend/**'
       - '.github/workflows/backend.yml'

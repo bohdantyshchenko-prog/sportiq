@@ -1,15 +1,26 @@
 {
-  "name": "NOVIQ 6.1 — Sports Decision Intelligence",
-  "short_name": "NOVIQ",
-  "description": "Closed-beta sports decision intelligence with optional cloud identity, durable decision memory and offline continuity.",
+  "name": "VELQOR — Sports Intelligence",
+  "short_name": "VELQOR",
+  "description": "SPORT, UNDERSTOOD. Football-first sports intelligence for sharper match analysis and better decisions.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#090b0f",
-  "theme_color": "#090b0f",
+  "background_color": "#07090a",
+  "theme_color": "#07090a",
   "orientation": "portrait-primary",
-  "categories": ["sports", "education", "lifestyle"],
+  "categories": [
+    "sports",
+    "education",
+    "lifestyle"
+  ],
   "lang": "en",
   "dir": "ltr",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

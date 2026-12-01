@@ -19,7 +19,7 @@
 
   const copy = {
     ru: {
-      welcome: 'Добро пожаловать в NOVIQ',
+      welcome: 'Добро пожаловать в VELQOR',
       sub: 'Твой спортивный интеллект, решения и память — в одном профиле.',
       signIn: 'Войти', signUp: 'Создать аккаунт', email: 'Email', password: 'Пароль', name: 'Имя',
       forgot: 'Забыли пароль?', recoverySent: 'Ссылка восстановления отправлена.',
@@ -30,13 +30,13 @@
       favorite: 'Любимая команда', save: 'Сохранить', memory: 'Sports Memory',
       memoryEmpty: 'Заверши Replay — здесь появятся проверенные уроки.', signOut: 'Выйти', sync: 'Синхронизировать',
       deleteCloud: 'Удалить cloud-данные', deleteTitle: 'Удалить данные аккаунта?',
-      deleteBody: 'Профиль, Thesis, Replay и Memory в NOVIQ будут удалены. Сам Supabase-логин останется активным.',
+      deleteBody: 'Профиль, Thesis, Replay и Memory в VELQOR будут удалены. Сам Supabase-логин останется активным.',
       cancel: 'Отмена', remove: 'Удалить', resetTitle: 'Задай новый пароль', newPassword: 'Новый пароль',
       resetDone: 'Пароль обновлён.', authExpired: 'Сессия завершилась. Войди снова.', syncFailed: 'Cloud sync временно недоступен. Локальные данные сохранены.',
       dataDeleted: 'Cloud-данные удалены.', decisionHistory: 'ИСТОРИЯ РЕШЕНИЙ', confidence: 'уверенность'
     },
     uk: {
-      welcome: 'Ласкаво просимо до NOVIQ',
+      welcome: 'Ласкаво просимо до VELQOR',
       sub: 'Твій спортивний інтелект, рішення та памʼять — в одному профілі.',
       signIn: 'Увійти', signUp: 'Створити акаунт', email: 'Email', password: 'Пароль', name: 'Імʼя',
       forgot: 'Забули пароль?', recoverySent: 'Посилання відновлення надіслано.',
@@ -47,13 +47,13 @@
       favorite: 'Улюблена команда', save: 'Зберегти', memory: 'Sports Memory',
       memoryEmpty: 'Заверши Replay — тут зʼявляться перевірені уроки.', signOut: 'Вийти', sync: 'Синхронізувати',
       deleteCloud: 'Видалити cloud-дані', deleteTitle: 'Видалити дані акаунта?',
-      deleteBody: 'Профіль, Thesis, Replay і Memory у NOVIQ буде видалено. Сам Supabase-логін залишиться активним.',
+      deleteBody: 'Профіль, Thesis, Replay і Memory у VELQOR буде видалено. Сам Supabase-логін залишиться активним.',
       cancel: 'Скасувати', remove: 'Видалити', resetTitle: 'Задай новий пароль', newPassword: 'Новий пароль',
       resetDone: 'Пароль оновлено.', authExpired: 'Сесію завершено. Увійди знову.', syncFailed: 'Cloud sync тимчасово недоступний. Локальні дані збережено.',
       dataDeleted: 'Cloud-дані видалено.', decisionHistory: 'ІСТОРІЯ РІШЕНЬ', confidence: 'впевненість'
     },
     en: {
-      welcome: 'Welcome to NOVIQ',
+      welcome: 'Welcome to VELQOR',
       sub: 'Your sports intelligence, decisions and memory in one profile.',
       signIn: 'Sign in', signUp: 'Create account', email: 'Email', password: 'Password', name: 'Name',
       forgot: 'Forgot password?', recoverySent: 'Recovery link sent.',
@@ -64,14 +64,19 @@
       favorite: 'Favorite team', save: 'Save', memory: 'Sports Memory',
       memoryEmpty: 'Complete a Replay to build verified memory.', signOut: 'Sign out', sync: 'Sync now',
       deleteCloud: 'Delete cloud data', deleteTitle: 'Delete account data?',
-      deleteBody: 'Your NOVIQ profile, Thesis, Replay and Memory will be deleted. The Supabase login itself stays active.',
+      deleteBody: 'Your VELQOR profile, Thesis, Replay and Memory will be deleted. The Supabase login itself stays active.',
       cancel: 'Cancel', remove: 'Delete', resetTitle: 'Set a new password', newPassword: 'New password',
       resetDone: 'Password updated.', authExpired: 'Your session ended. Sign in again.', syncFailed: 'Cloud sync is temporarily unavailable. Local data is safe.',
       dataDeleted: 'Cloud data deleted.', decisionHistory: 'DECISION HISTORY', confidence: 'confidence'
     }
   };
 
-  const t = key => (copy[N.state?.language] || copy.ru)[key] || key;
+  const t = key => {
+    const dictionary = N.i18n
+      ? N.i18n.namespace('prelaunch', copy.en, copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || {})
+      : (copy[N.state?.language] || copy[String(N.state?.language || '').split('-')[0]] || copy.en);
+    return dictionary[key] || N.t?.(key) || key;
+  };
 
   const metadataName = () => {
     const metadata = currentUser()?.user_metadata || currentUser()?.userMetadata || {};
@@ -95,7 +100,7 @@
     const cloud = configured();
     return `<section class="identity-gate" role="dialog" aria-modal="true" aria-labelledby="identityTitle">
       <div class="identity-panel">
-        <div class="identity-brand"><span class="identity-mark">N</span><div><b>NOVIQ</b><small>SPORTS DECISION INTELLIGENCE</small></div></div>
+        <div class="identity-brand"><span class="identity-mark">V</span><div><b>VELQOR</b><small>SPORT, UNDERSTOOD.</small></div></div>
         <div class="identity-copy"><span class="identity-kicker">CLOSED BETA</span><h1 id="identityTitle">${escape(t('welcome'))}</h1><p>${escape(t('sub'))}</p></div>
         ${cloud ? `<div class="identity-tabs" role="tablist" aria-label="Account">
           <button class="active" type="button" role="tab" aria-selected="true" data-auth-tab="signin">${escape(t('signIn'))}</button>
@@ -109,17 +114,22 @@
           <button class="identity-link" type="button" data-auth-recover>${escape(t('forgot'))}</button>
           <p class="identity-status" role="status" aria-live="polite"></p>
         </form>` : `<div class="identity-offline"><b>${escape(t('cloudOff'))}</b><p>${escape(t('localNote'))}</p></div>`}
-        ${runtime.allowLocalPreview !== false ? `<button class="identity-local" type="button" data-auth-local>${escape(t('local'))}</button>` : ''}
+        ${runtime.allowLocalPreview === true ? `<button class="identity-local" type="button" data-auth-local>${escape(t('local'))}</button>` : ''}
         <div class="identity-trust"><a href="privacy.html">Privacy</a><span>·</span><a href="terms.html">Beta Terms</a></div>
       </div>
     </section>`;
   }
 
   function openGate(force = false, message = '') {
-    if ($('#identityGate')) return;
+    const existing = $('#identityGate');
+    if (existing && !force) return;
+    if (existing && force) existing.remove();
     if (!force && (N.session || localPreview())) return;
     const wrapper = document.createElement('div');
     wrapper.id = 'identityGate';
+    wrapper.hidden = false;
+    wrapper.style.display = 'block';
+    wrapper.setAttribute('aria-hidden', 'false');
     wrapper.innerHTML = gateMarkup();
     document.body.append(wrapper);
     document.body.classList.add('identity-locked');
@@ -317,7 +327,7 @@
           N.storage.save({ backup: false });
         }
         dialog.close();
-        queueProfileRender();
+        renderProfile();
       } catch (error) {
         $('[role="status"]', form).textContent = t('syncFailed');
         N.platform?.capture?.(error, { area: 'profile-save' });
@@ -546,6 +556,8 @@
       queueProfileRender();
     }
   });
+
+  window.addEventListener('noviq:language-changed', () => queueProfileRender());
 
   window.addEventListener('noviq:auth-redirect', () => {
     if (N.session) {

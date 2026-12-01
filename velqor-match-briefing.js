@@ -1,0 +1,19 @@
+(() => {
+'use strict';
+const N=window.NOVIQ,home=document.querySelector('[data-screen="home"]');
+if(!N||!Array.isArray(N.matches)||!home||home.querySelector('.vq-briefing'))return;
+const c={
+en:{k:'MATCH BRIEFING',title:'Your next football focus',sub:'A concise, evidence-aware starting point—not a prediction.',provider:'Provider feed detected',demo:'Curated demo fixtures',none:'No fixture available yet',focus:'FOCUS MATCH',action:'Open match',check:'What to verify next',checks:['Confirm source and freshness','Review lineups and availability when published','Compare recent form against opponent quality'],disclaimer:'Deterministic interface summary, not an AI forecast. Match facts appear only when present in the current dataset.'},
+ru:{k:'MATCH BRIEFING',title:'Твой следующий футбольный фокус',sub:'Краткая отправная точка с учётом качества данных — не прогноз.',provider:'Обнаружен источник-поставщик',demo:'Демонстрационная подборка',none:'Матчи пока недоступны',focus:'МАТЧ В ФОКУСЕ',action:'Открыть матч',check:'Что проверить дальше',checks:['Проверить источник и актуальность','Изучить составы после публикации','Сравнить форму с качеством соперников'],disclaimer:'Детерминированное резюме интерфейса, не AI-прогноз. Факты отображаются только при наличии в текущем наборе данных.'},
+uk:{k:'MATCH BRIEFING',title:'Твій наступний футбольний фокус',sub:'Стисла відправна точка з урахуванням якості даних — не прогноз.',provider:'Виявлено джерело-постачальник',demo:'Демонстраційна добірка',none:'Матчі поки недоступні',focus:'МАТЧ У ФОКУСІ',action:'Відкрити матч',check:'Що перевірити далі',checks:['Перевірити джерело та актуальність','Переглянути склади після публікації','Порівняти форму з якістю суперників'],disclaimer:'Детерміноване резюме інтерфейсу, не AI-прогноз. Факти відображаються лише за наявності в поточному наборі даних.'}};
+const lang=String(N.state?.language||document.documentElement.lang||'en').toLowerCase().split('-')[0],t=c[lang]||c.en;
+const provider=['sportmonks','football-data'].includes(String(N.matchesSource||'')),fixtures=N.matches.filter(m=>m&&m.home&&m.away);
+const focus=fixtures.find(m=>provider&&m.provider&&['LIVE','IN_PROGRESS'].includes(String(m.status||'').toUpperCase()))||fixtures.find(m=>provider&&m.provider)||fixtures[0];
+const esc=N.util?.escape|| (v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
+const section=document.createElement('section');section.className='vq-briefing';
+section.innerHTML='<div class="vq-briefing-top"><div><p class="kicker">'+t.k+'</p><h2>'+t.title+'</h2><p class="vq-briefing-sub">'+t.sub+'</p></div><span class="vq-briefing-source '+(provider?'is-provider':'is-demo')+'">'+(provider?t.provider:fixtures.length?t.demo:t.none)+'</span></div>'+
+(focus?'<div class="vq-briefing-focus"><div class="vq-briefing-match"><small>'+t.focus+'</small><strong>'+esc(focus.home)+'<span>vs</span>'+esc(focus.away)+'</strong><p>'+esc(focus.tournament||'Football')+' · '+esc(provider&&focus.provider?(focus.time||focus.status||''):'Demo fixture')+'</p><button type="button" data-vq-open-match="'+esc(focus.id)+'">'+t.action+' ↗</button></div><div class="vq-briefing-checks"><small>'+t.check+'</small><ul>'+t.checks.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>':'<p class="vq-briefing-empty">'+t.none+'</p>')+
+'<p class="vq-briefing-disclaimer">'+t.disclaimer+'</p>';
+const rail=home.querySelector('.vw-live-rail');(rail||home).insertAdjacentElement(rail?'afterend':'beforeend',section);
+section.addEventListener('click',e=>{const b=e.target.closest('[data-vq-open-match]');if(!b)return;const m=home.querySelector('[data-action="match"][data-id="'+CSS.escape(b.dataset.vqOpenMatch)+'"]');if(m)m.click();else home.querySelector('[data-nav="matches"]')?.click()});
+})();

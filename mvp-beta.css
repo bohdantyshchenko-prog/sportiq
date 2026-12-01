@@ -1,5 +1,5 @@
 :root{
-  --mvp-accent:#b9ff66;
+  --mvp-accent:#c7ef55;
   --mvp-accent-soft:color-mix(in srgb,var(--mvp-accent) 16%,transparent);
 }
 .mvp-mission{

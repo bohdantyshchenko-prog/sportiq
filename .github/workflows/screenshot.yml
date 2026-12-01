@@ -1,4 +1,4 @@
-name: NOVIQ Screenshot
+name: VELQOR World UI Screenshots
 
 on:
   pull_request:
@@ -26,35 +26,86 @@ jobs:
         run: npm audit --audit-level=high
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
-      - name: Start NOVIQ
+      - name: Start VELQOR
         run: |
-          python3 -m http.server 4173 > /tmp/noviq-server.log 2>&1 &
+          python3 -m http.server 4173 > /tmp/velqor-server.log 2>&1 &
           for i in {1..20}; do
             curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0
             sleep 1
           done
-          cat /tmp/noviq-server.log
+          cat /tmp/velqor-server.log
           exit 1
-      - name: Capture real mobile render
+      - name: Capture authenticated product screens
         run: |
           node --input-type=module <<'EOF'
           import { chromium } from 'playwright';
+
           const browser = await chromium.launch({ headless: true });
-          const context = await browser.newContext({
+          async function enterLocalPreview(page) {
+            // Seed only the onboarding-dismissed flag; do not fabricate Sports IQ or match history.
+            await page.addInitScript(() => {
+              const key = 'noviq-v5.2-state';
+              let state = {};
+              try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
+              localStorage.setItem(key, JSON.stringify({ ...state, onboardingSeen: true }));
+            });
+            await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+            const localPreview = page.locator('[data-auth-local]');
+            if (await localPreview.isVisible().catch(() => false)) {
+              await localPreview.click();
+              await page.waitForTimeout(500);
+            }
+            await page.waitForSelector('main.app');
+            if (await page.locator('#modal.open').count()) {
+              const close = page.locator('#modal.open [data-action="close"]');
+              if (await close.isVisible().catch(() => false)) await close.click();
+            }
+            await page.waitForFunction(() => !document.querySelector('#modal.open') && !document.querySelector('#identityGate'));
+            await page.locator('.vw-showcase').waitFor({ state: 'visible' });
+            await page.waitForFunction(() => {
+              const image = document.querySelector('.vw-hero-photo');
+              return Boolean(image && image.complete && image.naturalWidth > 0);
+            }, null, { timeout: 20000 });
+            await page.waitForTimeout(700);
+          }
+
+          const mobile = await browser.newContext({
             viewport: { width: 390, height: 844 },
-            deviceScaleFactor: 3,
+            deviceScaleFactor: 2,
             isMobile: true,
             hasTouch: true,
             userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'
           });
-          const page = await context.newPage();
-          await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-          await page.waitForTimeout(2500);
-          await page.screenshot({ path: 'noviq-live-iphone.png', fullPage: true });
+          const mobilePage = await mobile.newPage();
+          await enterLocalPreview(mobilePage);
+          await mobilePage.screenshot({ path: 'velqor-mobile-home-viewport.png' });
+          await mobilePage.screenshot({ path: 'velqor-mobile-home-full.png', fullPage: true });
+          await mobilePage.locator('[data-nav="matches"]').click();
+          await mobilePage.waitForTimeout(350);
+          await mobilePage.screenshot({ path: 'velqor-mobile-match-center.png', fullPage: true });
+
+          const desktop = await browser.newContext({
+            viewport: { width: 1440, height: 1000 },
+            deviceScaleFactor: 1,
+            isMobile: false
+          });
+          const desktopPage = await desktop.newPage();
+          await enterLocalPreview(desktopPage);
+          await desktopPage.screenshot({ path: 'velqor-desktop-home.png', fullPage: true });
+          await desktopPage.locator('[data-nav="ai"]').click();
+          await desktopPage.waitForTimeout(350);
+          await desktopPage.screenshot({ path: 'velqor-desktop-ai-core.png', fullPage: true });
+
+          console.log('Captured mobile Home, Match Center, desktop Home and AI Core after Local Preview onboarding.');
           await browser.close();
           EOF
       - uses: actions/upload-artifact@v4
         with:
-          name: noviq-live-screenshot
-          path: noviq-live-iphone.png
+          name: velqor-world-design-screenshots
+          path: |
+            velqor-mobile-home-viewport.png
+            velqor-mobile-home-full.png
+            velqor-mobile-match-center.png
+            velqor-desktop-home.png
+            velqor-desktop-ai-core.png
           if-no-files-found: error

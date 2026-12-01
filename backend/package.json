@@ -1,14 +1,16 @@
 {
-  "name": "noviq-backend",
-  "version": "6.1.0",
+  "name": "velqor-backend",
+  "version": "6.8.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "build": "prisma generate && tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "check": "npm run build && npm run test",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy"
@@ -17,19 +19,25 @@
     "@fastify/cors": "^10.0.1",
     "@fastify/helmet": "^13.0.1",
     "@fastify/rate-limit": "^10.2.1",
-    "@prisma/client": "^6.3.1",
+    "@prisma/client": "^6.19.3",
     "fastify": "^5.2.1",
     "jose": "^6.0.8",
-    "openai": "^4.82.0",
+    "openai": "^7.65.0",
     "web-push": "^3.6.7",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
     "@types/web-push": "^3.6.4",
-    "prisma": "^6.3.1",
+    "prisma": "^6.19.3",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.2",
+      "effect": "^3.22.1"
+    }
   }
 }

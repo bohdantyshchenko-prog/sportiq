@@ -8,6 +8,7 @@
     { id:'pol-dyn', date:'tomorrow', groups:['for-you','favorites','thesis'], tournament:'Ukraine', time:'17:00', status:'UPCOMING', home:'Polissya', away:'Dynamo Kyiv', hc:'POL', ac:'DKY', homeStyle:'Direct pressure', awayStyle:'Possession build-up', intelligence:86, signals:[['BEST','growth match'],['MED','data depth'],['HIGH','local relevance']] },
     { id:'psg-liv', date:'week', groups:['favorites'], tournament:'Club World Cup', time:'19:00', status:'UPCOMING', home:'PSG', away:'Liverpool', hc:'PSG', ac:'LIV', homeStyle:'Individual creation', awayStyle:'Counterpress', intelligence:84, signals:[['FAST','tempo'],['HIGH','pressing risk'],['OPEN','lineups']] }
   ];
+  N.dataQuality = { mode:'curated-demo', liveFeedConnected:false, provider:null, lastVerifiedAt:null, matchesAreFixtures:true, note:'Bundled match records are illustrative fixtures; no live sports data provider is connected.' };
   N.recommendations = [
     { id:'rec-match', type:'MATCH', title:'Polissya — Dynamo Kyiv', copy:'Проверит твою склонность переоценивать фаворита и даст локальный контекст.', action:'open-match-card', target:'pol-dyn', score:96 },
     { id:'rec-memory', type:'MEMORY', title:'Вернись к Inter — Bayern', copy:'Похожий сценарий: сильная тактика, но завышенная уверенность.', action:'open-replay', target:'int-bay', score:91 },
