@@ -24,8 +24,8 @@ VELQOR 6.9 is a closed-beta, offline-first product build. It can run without an 
 Match Lab adds four evidence-aware views inside Match Detail: team comparison, contextual form, Player Intelligence and conditional Game Plan scenarios. It reuses the 6.7 evidence engine and the 6.8 Sportmonks/Football-Data provider adapter.
 
 - Team comparison averages matching team-statistic identifiers within the selected competition and shows sample counts.
-- Contextual form uses completed, provider-approved matches in a rolling 31-day window; opponent PPG is calculated from the same competition and excludes the direct fixture.
-- Player Intelligence aggregates actual lineup-detail fields such as minutes, rating, goals, assists, key passes, shots, tackles and interceptions. It does not invent player scores.
+- Contextual form uses completed, provider-approved matches in a 31-day window anchored to the selected kickoff; the selected fixture and every later kickoff are excluded. Opponent PPG uses only results already available before that historical meeting in the same competition.
+- Player Intelligence aggregates actual lineup-detail fields such as minutes, provider rating, goals, assists, xG/xA, key passes, passing, shots, duels and defensive actions. Each displayed metric exposes its own observed sample count; missing fields remain absent and no proprietary player score is invented.
 - All records require provider provenance, a retrieved timestamp and approved publication rights. If the provider or rights gate is inactive, Match Lab shows an explicit unavailable state.
 - No win probabilities, betting odds or proprietary Player Rating are generated from incomplete evidence.
 
