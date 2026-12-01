@@ -6,7 +6,7 @@
 - `local-preview`: closed-beta fallback with device-only product data.
 - `development`: local engineering builds.
 
-The active release target is `prelaunch`. Local Preview remains available until the cloud stack is configured and verified.
+The active release target remains `prelaunch`; 6.9 adds provider-grounded Match Intelligence without changing the existing state schema. Local Preview remains available until the cloud stack is configured and verified.
 
 ## Required gates
 
@@ -21,10 +21,10 @@ A pre-launch release cannot merge unless all applicable checks pass:
 - production migrations against PostgreSQL;
 - backend TypeScript build and contract tests;
 - backend container build;
-- Chromium persisted decision loop;
+- Chromium and WebKit persisted decision loop;
 - WebKit persisted decision loop;
 - identity gate and Local Preview persistence;
-- Profile and Sports Memory render after Replay;
+- Profile, Sports Memory and provider-grounded Match Lab render with correct unavailable states;
 - real mobile screenshot render;
 - service-worker asset and network-only auth/API coverage.
 
@@ -33,7 +33,7 @@ A pre-launch release cannot merge unless all applicable checks pass:
 Before enabling cloud accounts for first external users:
 
 1. Create the Supabase project and enable email/password authentication.
-2. Set the production Site URL and explicitly allow the deployed NOVIQ redirect URL used by signup and password recovery.
+2. Set the production Site URL and explicitly allow the deployed VELQOR redirect URL used by signup and password recovery.
 3. Configure production SMTP for confirmation and recovery email delivery.
 4. Deploy PostgreSQL and run `prisma migrate deploy`.
 5. Deploy the Fastify API with `APP_ORIGIN` equal to the exact frontend origin.
