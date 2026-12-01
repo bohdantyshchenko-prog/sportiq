@@ -7,10 +7,10 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const esc = N.util?.escape || (value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
   const photos = {
-    stadium: 'https://images.unsplash.com/photo-1762013315117-1c8005ad2b41?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=2400',
-    action: 'https://images.unsplash.com/photo-1777304012210-a12b1188ab49?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1800',
-    coach: 'https://images.unsplash.com/photo-1770237710424-7ffa780f68d1?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1600',
-    pitch: 'https://images.unsplash.com/photo-1729843352938-0e10fbf96585?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1600'
+    stadium: 'https://images.unsplash.com/photo-1678281967101-d350b502d17b?auto=format&fit=crop&fm=jpg&q=82&w=2400',
+    action: 'https://images.unsplash.com/photo-1748112444120-a0768b1dc582?auto=format&fit=crop&fm=jpg&q=82&w=1800',
+    coach: 'https://images.unsplash.com/photo-1795546268049-85b59e1f1a4e?auto=format&fit=crop&fm=jpg&q=82&w=1600',
+    pitch: 'https://images.unsplash.com/photo-1674760726595-d12f5e45482a?auto=format&fit=crop&fm=jpg&q=82&w=1600'
   };
   const copy = {
     ru: {
@@ -108,7 +108,12 @@
       overline = document.createElement('div');
       overline.className = 'vw-hero-overline';
       const kicker = $('.kicker', hero);
-      (kicker || hero.firstElementChild)?.insertAdjacentElement('afterend', overline);
+      if (kicker) {
+        kicker.insertAdjacentElement('afterend', overline);
+        kicker.remove();
+      } else {
+        hero.prepend(overline);
+      }
     }
     overline.innerHTML = '<i aria-hidden="true"></i>' + current.overline;
     const heading = $('.hero-grid h1', hero);
