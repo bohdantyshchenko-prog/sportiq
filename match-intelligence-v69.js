@@ -234,7 +234,7 @@
     if (typeof value === 'number' && Number.isFinite(value)) return value;
     if (typeof value === 'string') {
       const normalized = value.trim().replace(',', '.');
-      const match = normalized.match(/^(-?\\d+(?:\\.\\d+)?)\\s*%?$/);
+      const match = normalized.match(/^(-?\d+(?:\.\d+)?)\s*%?$/);
       if (!match) return null;
       const parsed = Number(match[1]);
       return Number.isFinite(parsed) ? parsed : null;
