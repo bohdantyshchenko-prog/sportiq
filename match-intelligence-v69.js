@@ -458,6 +458,16 @@
     for (const match of rows) {
       for (const player of match.lineups || []) {
         if (String(player.teamId || '') !== id || !approved(player.provenance) || !player.playerId) continue;
+        const observedMetrics = (player.statistics || [])
+          .filter(stat => approved(stat.provenance))
+          .map(playerMetric)
+          .filter(Boolean);
+        const minutesMetric = observedMetrics.find(metric => metric.metric === 'minutes');
+        const isStarter = player.formationField != null || player.formationPosition != null ||
+          /starting|starter/i.test(String(player.role || ''));
+        if (minutesMetric && minutesMetric.value <= 0) continue;
+        if (!minutesMetric && !isStarter) continue;
+
         const key = String(player.playerId);
         const item = players.get(key) || {
           id: key, name: player.playerName || '—', position: player.position || player.role || '—',
@@ -466,11 +476,8 @@
         if (item.sampleGames.has(match.id)) continue;
         item.sampleGames.add(match.id);
         item.appearances += 1;
-        if (player.formationField != null || player.formationPosition != null || /starting|starter/i.test(String(player.role || ''))) item.starts += 1;
-        for (const stat of player.statistics || []) {
-          if (!approved(stat.provenance)) continue;
-          const metric = playerMetric(stat);
-          if (!metric) continue;
+        if (isStarter) item.starts += 1;
+        for (const metric of observedMetrics) {
           const aggregate = item.metrics[metric.metric] || { sum: 0, count: 0 };
           aggregate.sum += metric.value;
           aggregate.count += 1;
