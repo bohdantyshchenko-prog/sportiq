@@ -121,7 +121,17 @@
   }
 
   function openGate(force = false, message = '') {
-    if ($('#identityGate')) return;
+    const existing = $('#identityGate');
+    if (existing) {
+      if (force) {
+        existing.hidden = false;
+        existing.removeAttribute('hidden');
+        document.body.classList.add('identity-locked');
+        if (message) $('.identity-status', existing)?.replaceChildren(document.createTextNode(message));
+        setTimeout(() => $('#identityGate input, #identityGate [data-auth-local]')?.focus(), 0);
+      }
+      return;
+    }
     if (!force && (N.session || localPreview())) return;
     const wrapper = document.createElement('div');
     wrapper.id = 'identityGate';
