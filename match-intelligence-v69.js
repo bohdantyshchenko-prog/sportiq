@@ -384,7 +384,7 @@
     if (!app || !nav) return;
 
     const brand = document.querySelector('.brand');
-    if (brand) brand.innerHTML = 'VELQOR <span>6.9</span>';
+    if (brand && brand.textContent.trim() !== 'VELQOR 6.9') brand.innerHTML = 'VELQOR <span>6.9</span>';
     document.title = 'VELQOR 6.9 — Match Intelligence';
     const description = document.querySelector('meta[name="description"]');
     if (description) description.content = 'VELQOR 6.9 — contextual team comparison, form intelligence and tactical player-role analysis.';
@@ -394,8 +394,8 @@
     if (identity) {
       const word = identity.querySelector('b');
       const mark = identity.querySelector('.identity-mark');
-      if (word) word.textContent = 'VELQOR';
-      if (mark) mark.textContent = 'V';
+      if (word && word.textContent !== 'VELQOR') word.textContent = 'VELQOR';
+      if (mark && mark.textContent !== 'V') mark.textContent = 'V';
     }
 
     if (!nav.querySelector('[data-nav="intelligence"]')) {
