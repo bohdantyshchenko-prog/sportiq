@@ -91,6 +91,7 @@ assert.ok(geoV67.includes('navigator.geolocation.getCurrentPosition') && geoV67.
 assert.ok(geoV67.includes('data-vgeo-key') && regionalCssV67.includes('.vgeo-home'), 'regional widget render guard/styles missing');
 assert.ok(api.includes("recommendations(context={})") && app.includes("async function loadRemoteMatches()"), 'remote provider match feed wiring missing');
 assert.ok(api.includes('livescores(){') && app.includes('N.api.livescores()') && app.includes('window.setInterval'), 'live score polling integration missing');
+assert.ok(app.includes('const health = await N.api.health()') && app.includes("N.matchesSource = 'demo-fallback'"), 'frontend must retain demo fallback when provider health is disabled');
 assert.ok(app.includes("'IN_PLAY'") && app.includes("'FINISHED'"), 'football-data status compatibility missing');
 assert.ok(geoV67.includes('sportsProviderReady()') && geoV67.includes('N.api.health()'), 'geolocation must be health-gated before coordinates are sent');
 assert.ok(geoV67.includes('capabilities.geospatial ? sessionCoordinates?.latitude : undefined') && main.includes('sportsGeospatial:'), 'GPS transmission must require a provider with geospatial capabilities');
