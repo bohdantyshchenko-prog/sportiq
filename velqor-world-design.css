@@ -415,3 +415,18 @@ body.velqor-world-body .screen.active>*:nth-child(4){animation-delay:.12s}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+.vw-world-stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px
+}
+.vw-world-stats>div{
+  display:grid;gap:5px;min-width:0;padding:13px 14px;border:1px solid var(--line);
+  border-radius:15px;background:color-mix(in srgb,var(--surface-3) 55%,transparent)
+}
+.vw-world-stats small{color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.12em}
+.vw-world-stats strong{font-size:24px;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.vw-feature-kicker{display:block;color:#d2c3ff;font-size:8px;font-weight:950;letter-spacing:.14em}
+.vw-live-card:focus-visible,.vw-feature-tile button:focus-visible{outline:3px solid var(--velqor-ai);outline-offset:3px}
+.vw-hero-photo.is-unavailable{opacity:0}
+.vw-pulse-photo.is-unavailable,.vw-match-image.is-unavailable{display:none}
+@media(max-width:560px){.vw-world-stats{gap:7px}.vw-world-stats>div{padding:10px 8px}.vw-world-stats strong{font-size:19px}}
