@@ -58,9 +58,10 @@ assert.deepEqual(scripts, [
   'match-detail.js',
   'match-intelligence-ui-v67.js',
   'velqor-experience.js',
-  'geo-recommendations-v67.js'
+  'geo-recommendations-v67.js',
+  'velqor-world-ui.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css', 'regional-intelligence-v67.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css', 'regional-intelligence-v67.css', 'velqor-world-design.css']);
 assert.ok(index.includes('<title>VELQOR') && manifest.name.startsWith('VELQOR'), 'VELQOR brand metadata mismatch');
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -73,9 +74,13 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
-assert.ok(sw.includes("const VERSION='6.8.0'"), 'service-worker version mismatch');
+assert.ok(sw.includes("const VERSION='6.9.0'"), 'service-worker version mismatch');
 assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-experience-polish.css'"), 'home experience assets missing from offline cache');
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
+assert.ok(index.includes('velqor-world-ui.js') && index.includes('velqor-world-design.css'), 'world design layer is not connected');
+assert.ok(sw.includes("'./velqor-world-ui.js'") && sw.includes("'./velqor-world-design.css'"), 'world design layer missing from offline cache');
+const worldUI = read('velqor-world-ui.js');
+assert.ok(worldUI.includes('photos.stadium') && worldUI.includes('renderChart') && worldUI.includes('YOUR DATA'), 'world UI photo and evidence-based chart modules missing');
 assert.ok(index.includes('match-detail.js') && index.includes('match-detail.css') && index.includes('match-engine.js') && index.includes('match-engine.css'), 'Match Intelligence assets are not loaded');
 assert.ok(matchEngine.includes('N.matchIntelligence={weights:W,evaluate:get}') && matchEngine.includes('No forecast, odds or win probabilities are calculated'), 'Match Intelligence engine contract missing');
 assert.ok(matchDetail.includes('t.factors') && matchDetail.includes('t.scenarios') && matchDetail.includes('t.missingList'), 'Match Intelligence factor/scenario UI missing');
