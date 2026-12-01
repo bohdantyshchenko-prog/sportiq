@@ -25,4 +25,4 @@ assert.ok(css.includes('prefers-reduced-motion'), 'beta reduced-motion handling 
 for (const asset of ['mvp-beta.js','mvp-beta.css','about.html','privacy.html','terms.html']) assert.ok(sw.includes(`./${asset}`), `${asset} missing from offline cache`);
 assert.ok(read('privacy.html').includes('does not send telemetry'));
 assert.ok(read('terms.html').includes('No betting guarantee'));
-console.log('NOVIQ MVP beta gates passed.');
+console.log('VELQOR beta gates passed.');
