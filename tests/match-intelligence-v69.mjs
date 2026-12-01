@@ -176,6 +176,19 @@ const otherCompetitionMatch = fixture('other-competition', '2026-11-12', 'team-a
 
 const a3 = matches.find(match => match.id === 'a3');
 a3.lineups[0].statistics = a3.lineups[0].statistics.filter(stat => stat.code !== 'expected_assists');
+const a1 = matches.find(match => match.id === 'a1');
+a1.lineups.push({
+  providerRecordId: 'a1:lineup-played-sub', teamId: 'team-a', playerId: 'played-sub',
+  playerName: 'Used Substitute', position: 'FW', role: 'Substitute',
+  provenance: provenance('a1:lineup-played-sub'),
+  statistics: [playerStat('played-sub', 'minutes', 'MINUTES_PLAYED', 'Minutes Played', 12)]
+});
+a1.lineups.push({
+  providerRecordId: 'a1:lineup-unused-sub', teamId: 'team-a', playerId: 'unused-sub',
+  playerName: 'Unused Substitute', position: 'FW', role: 'Substitute',
+  provenance: provenance('a1:lineup-unused-sub'),
+  statistics: [playerStat('unused-sub', 'minutes', 'MINUTES_PLAYED', 'Minutes Played', 0)]
+});
 
 const form = lab.contextualForm(matches, 'team-a', 'Team A', anchor);
 assert.equal(form.count, 5, 'only five completed matches before the selected kickoff and inside the 31-day window');
@@ -197,8 +210,13 @@ assert.equal(possession.count, 5, 'team comparison excludes old, later, selected
 assert.ok(Math.abs(possession.average - 57.2) < 0.001);
 
 const players = lab.aggregatePlayers(matches, 'team-a', anchor);
-assert.equal(players.length, 1);
+assert.equal(players.length, 2, 'played substitute is included; zero-minute unused substitute is excluded');
 assert.equal(players[0].name, 'Sample Midfielder');
+const substitute = players.find(player => player.id === 'played-sub');
+assert.equal(substitute.appearances, 1);
+assert.equal(substitute.starts, 0);
+assert.equal(substitute.metrics.minutes, 12);
+assert.equal(players.some(player => player.id === 'unused-sub'), false);
 assert.equal(players[0].appearances, 5);
 assert.equal(players[0].starts, 5);
 assert.equal(players[0].metrics.minutes, 420);
