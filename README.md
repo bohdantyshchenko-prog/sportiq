@@ -52,6 +52,19 @@ The 6.5–6.7 implementation adds evidence-gated factor scoring, confidence and 
 
 Match Center cards open a responsive detail overlay with tactical-profile hypotheses, demo-model signals, explicit unknowns and a pre-analysis checklist. A transparent factor framework shows weighted inputs (form 20%, lineups 20%, tactical matchup 25%, workload 15%, data quality 20%), input coverage, conditional scenarios and missing data. Since external sports data is not connected, the framework marks inputs unavailable and does not calculate win probabilities, odds or forecasts. It offers routes to AI Analysis and Match Thesis.
 
+## Match Intelligence 6.9
+
+Match Intelligence extends the verified Match Center detail view with four connected workflows:
+
+- **Team comparison:** averages only matching provider statistic types from the same competition as the selected fixture. Every metric shows its sample count; the app does not invent a composite team score.
+- **Contextual form:** last five completed fixtures in a 31-day window anchored to the selected match kickoff. It shows W-D-L, points per game, home/away context, rest interval and opponent points per game where at least three other same-competition results are available. The direct fixture is excluded from opponent context.
+- **Player Intelligence:** aggregates verified player-level records from provider lineups, including available minutes, provider rating, goals, assists, xG/xA, key passes, chances created, shots, passing, dribbles, duels, tackles, interceptions, clearances, saves and cards. Only fields returned by the provider are rendered; no proprietary Player Rating is fabricated.
+- **Game Plan:** reuses the existing Match Intelligence engine to show conditional scenarios, supporting triggers, invalidation conditions and missing evidence. It does not derive win probabilities or betting odds.
+
+**Provider boundary:** the current 6.9 Match Lab requires Sportmonks with explicit publication approval because this adapter supplies normalized team statistics, lineups and per-player lineups.details statistics. The football-data adapter does not yet satisfy this detailed-statistics contract; the UI explains that limitation instead of filling gaps with demo values. If the provider is disabled or rights are not approved, the Match Lab shows a clear unavailable state.
+
+All form and comparison history is scoped to matches before the selected fixture kickoff to prevent future-result leakage. The query window is limited to 31 days; opponent PPG is hidden when fewer than three comparable results are available. Provider coverage, league and field availability remain variable. See [Match Intelligence 6.9 data contract](docs/MATCH_INTELLIGENCE_V69.md) and [Sportmonks setup](docs/SPORTS_PROVIDER_SETUP.md).
+
 ## Foundation quality pass (6.7)
 
 - Fresh installs no longer start with fabricated Sports IQ, completed-loop, calibration or personal-pattern metrics. Sports IQ and loop count start at zero; calibration and patterns remain unavailable until earned from user activity.
@@ -105,7 +118,9 @@ Open http://localhost:8080.
 
 ## Quality gates
 
-    node tests/smoke.mjs
+    npm test
+
+The test pipeline includes frontend smoke and bundle-budget gates, provider normalization and Match Intelligence 6.9 analytics tests, backend contract tests, and browser E2E journeys.
 
 The smoke test checks script and stylesheet wiring, offline cache coverage, runtime syntax, storage migration, cloud auth boundaries, and core product constraints. Pull-request workflows also cover screenshot and end-to-end checks when configured.
 
