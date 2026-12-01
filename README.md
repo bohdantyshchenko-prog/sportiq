@@ -106,3 +106,8 @@ VELQOR does not claim live scores, real provider data, push delivery or server-g
 Canonical entity/provenance/freshness contract (draft, not a live provider connection): [docs/VELQOR_DATA_CONTRACT_0_1.md](docs/VELQOR_DATA_CONTRACT_0_1.md).
 
 Provider selection checklist: [docs/VELQOR_PROVIDER_SELECTION_GATE.md](docs/VELQOR_PROVIDER_SELECTION_GATE.md).
+## World design system (6.9)
+
+The 6.9 visual layer expands the home experience into a responsive editorial sports-intelligence dashboard: full-width stadium hero, photographic feature tiles, Match Center rail, refined action controls, animated surfaces and a Sports IQ progress chart. The chart uses only completed local Replay deltas; it shows an explicit empty state until the user has real history. Curated fixtures remain labelled as demo content when no approved sports provider is connected.
+
+Sports photography currently uses Unsplash-hosted image assets and requires an internet connection; gradients and core product workflows remain available offline. Image credits: [Eduard Delputte — stadium](https://unsplash.com/photos/soccer-match-in-a-packed-stadium-at-night-65yjpk2HSlA), [Leo_Visions — match action](https://unsplash.com/photos/soccer-players-competing-for-the-ball-during-a-match-n1GhAJVP7yg), [Gurdaas Malik — coach](https://unsplash.com/photos/coach-gesturing-on-a-football-field-at-dusk-Rnn9WrSfQl4), [Matthew Feeney — aerial pitch](https://unsplash.com/pt-br/fotografias/vista-panoramica-do-campo-de-futebol-asnVoy4lDx8). Images are published under the Unsplash License; production use should retain the credits and follow the current license terms.
