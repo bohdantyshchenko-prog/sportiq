@@ -1,7 +1,7 @@
 {
-  "name": "NOVIQ 6.1 — Sports Decision Intelligence",
-  "short_name": "NOVIQ",
-  "description": "Closed-beta sports decision intelligence with optional cloud identity, durable decision memory and offline continuity.",
+  "name": "VELQOR 6.9 — Sports Intelligence",
+  "short_name": "VELQOR",
+  "description": "Match Intelligence with contextual team comparison, role-based player analysis and tactical matchup intelligence.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
