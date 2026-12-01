@@ -85,7 +85,7 @@ const briefingJS = read('velqor-match-briefing.js');
 const briefingCSS = read('velqor-match-briefing.css');
 assert.ok(briefingJS.includes('Deterministic interface summary') && briefingJS.includes('data-vq-open-match'), 'evidence-aware briefing and match CTA missing');
 assert.ok(briefingCSS.includes('.vq-briefing-focus') && briefingCSS.includes('prefers-reduced-motion'), 'briefing responsive styling/accessibility missing');
-assert.ok(sw.includes(\"'./velqor-match-briefing.js'\") && sw.includes(\"'./velqor-match-briefing.css'\"), 'match briefing missing from offline cache');
+assert.ok(sw.includes("'./velqor-match-briefing.js'") && sw.includes("'./velqor-match-briefing.css'"), 'match briefing missing from offline cache');
 const worldUI = read('velqor-world-ui.js');
 const worldDesignCss = read('velqor-world-design.css');
 assert.ok(worldUI.includes('photos.stadium') && worldUI.includes('renderChart') && worldUI.includes('YOUR DATA'), 'world UI photo and evidence-based chart modules missing');
