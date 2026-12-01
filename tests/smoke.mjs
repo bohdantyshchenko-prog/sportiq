@@ -129,6 +129,13 @@ assert.ok(read('decision-lens.js').includes('cards.filter(card => !card.hidden)'
 assert.ok(read('velqor-ten.js').includes('10 PRODUCT MODULES') && read('velqor-ten.js').includes('Sports Twin'), 'VELQOR ten-module layer missing');
 assert.ok(read('velqor-ten.js').includes('World Snapshot & Activity'), 'Snapshot/activity module missing');
 assert.ok(sw.includes("const VERSION='6.9.0'"), 'service worker release mismatch');
+const tacticalJs = read('velqor-tactical-lab.js');
+const tacticalCss = read('velqor-tactical-lab.css');
+assert.ok(tacticalJs.includes('TACTICAL PLAYGROUND') && tacticalJs.includes('ILLUSTRATIVE TACTICAL MODEL') && tacticalJs.includes('data-tactical-tab'), 'interactive tactical playground missing or not disclosed as illustrative');
+assert.ok(tacticalJs.includes('Build-up') && tacticalJs.includes('High press') && tacticalJs.includes('Transition'), 'tactical concept states missing');
+assert.ok(tacticalCss.includes('.vw-tactical-lab') && tacticalCss.includes('prefers-reduced-motion'), 'tactical board styling or motion accessibility missing');
+assert.ok(index.includes('velqor-tactical-lab.js') && index.includes('velqor-tactical-lab.css'), 'tactical playground is not wired into the app');
+assert.ok(sw.includes('./velqor-tactical-lab.js') && sw.includes('./velqor-tactical-lab.css'), 'tactical playground offline assets missing');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 assert.ok(core.includes('sportsIQ:0') && core.includes('completedLoops:0'), 'fresh install must not show fabricated progress');
