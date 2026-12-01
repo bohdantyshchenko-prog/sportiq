@@ -11,7 +11,18 @@
   };
   const activeThesis=()=>N.state.theses.find(t=>t.id===N.state.activeThesisId)||null;
   const stage=()=>!N.state.diagnostic.completed?'diagnostic':!activeThesis()?'briefing':'replay';
-  const icon=n=>`<span class="glyph" aria-hidden="true">${({home:'⌂',matches:'◫',ai:'✦',profile:'◎',close:'×',check:'✓',theme:'◐'}[n]||'•')}</span>`;
+  const icon=n=>{
+    const paths={
+      home:'<path d="m3 10.5 9-7.5 9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5z"/>',
+      matches:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18M8 13h3m-3 4h8"/>',
+      ai:'<path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/>',
+      profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/><circle cx="12" cy="12" r="10"/>',
+      close:'<path d="m6 6 12 12M18 6 6 18"/>',
+      check:'<path d="m5 12 4 4L19 6"/>',
+      theme:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/>'
+    };
+    return `<span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">${paths[n]||'<circle cx="12" cy="12" r="2"/>'}</svg></span>`;
+  };
   const save=()=>N.storage.save();
   function toast(msg){const e=$('#toast');if(!e)return;clearTimeout(toastTimer);e.textContent=msg;e.classList.add('show');toastTimer=setTimeout(()=>e.classList.remove('show'),2400)}
   function appMarkup(){const t=N.t;return `<a class="skip-link" href="#main">${esc(t('skip'))}</a><main id="main" class="app" tabindex="-1">
