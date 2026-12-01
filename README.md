@@ -17,7 +17,19 @@ The product is being developed as a 12-month, gated programme. The sequence prio
 - [Localization and BCP-47 extension guide](docs/LOCALIZATION_GUIDE.md)
 
 
-VELQOR 6.7 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
+VELQOR 6.9 is a closed-beta, offline-first product build. It can run without an external sports feed, cloud account or server-generated AI. Cloud identity and synchronization are optional and depend on deployment configuration.
+
+## Release 6.9 — Match Intelligence
+
+Match Lab adds four evidence-aware views inside Match Detail: team comparison, contextual form, Player Intelligence and conditional Game Plan scenarios. It reuses the 6.7 evidence engine and the 6.8 Sportmonks/Football-Data provider adapter.
+
+- Team comparison averages matching team-statistic identifiers within the selected competition and shows sample counts.
+- Contextual form uses completed, provider-approved matches in a rolling 31-day window; opponent PPG is calculated from the same competition and excludes the direct fixture.
+- Player Intelligence aggregates actual lineup-detail fields such as minutes, rating, goals, assists, key passes, shots, tackles and interceptions. It does not invent player scores.
+- All records require provider provenance, a retrieved timestamp and approved publication rights. If the provider or rights gate is inactive, Match Lab shows an explicit unavailable state.
+- No win probabilities, betting odds or proprietary Player Rating are generated from incomplete evidence.
+
+See [Match Intelligence 6.9 implementation notes](docs/MATCH_INTELLIGENCE_V69.md).
 
 Bundled fixtures and signals are curated demonstration content. They are clearly labeled as demo data and must not be presented as live scores, current schedules or verified sports reporting. The local AI rules engine challenges evidence, confidence and alternative scenarios; it does not present predictions as facts.
 
