@@ -62,7 +62,7 @@ assert.deepEqual(scripts, [
   'velqor-world-ui.js',
   'velqor-tactical-lab.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css', 'regional-intelligence-v67.css', 'velqor-world-design.css', 'velqor-tactical-lab.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'home-experience-polish.css', 'decision-lens.css', 'velqor-ten.css', 'match-detail.css', 'match-engine.css', 'velqor-experience.css', 'velqor-page-polish.css', 'regional-intelligence-v67.css', 'velqor-world-design.css', 'velqor-tactical-lab.css', 'velqor-match-briefing.css']);
 assert.ok(index.includes('<title>VELQOR') && manifest.name.startsWith('VELQOR'), 'VELQOR brand metadata mismatch');
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -80,7 +80,7 @@ assert.ok(sw.includes("'./home-experience-polish.js'") && sw.includes("'./home-e
 assert.ok(index.includes('home-experience-polish.js') && index.includes('home-experience-polish.css'), 'personalized home assets are not loaded');
 assert.ok(index.includes('velqor-world-ui.js') && index.includes('velqor-world-design.css'), 'world design layer is not connected');
 assert.ok(sw.includes("'./velqor-world-ui.js'") && sw.includes("'./velqor-world-design.css'"), 'world design layer missing from offline cache');
-const worldUI = read('velqor-world-ui.js');
+const briefingJS = read('velqor-match-briefing.js');\nconst briefingCSS = read('velqor-match-briefing.css');\nassert.ok(briefingJS.includes('Deterministic interface summary') && briefingJS.includes('data-vq-open-match'), 'evidence-aware briefing and match CTA missing');\nassert.ok(briefingCSS.includes('.vq-briefing-focus') && briefingCSS.includes('prefers-reduced-motion'), 'briefing responsive styling/accessibility missing');\nassert.ok(sw.includes(\"'./velqor-match-briefing.js'\") && sw.includes(\"'./velqor-match-briefing.css'\"), 'match briefing missing from offline cache');\nconst worldUI = read('velqor-world-ui.js');
 const worldDesignCss = read('velqor-world-design.css');
 assert.ok(worldUI.includes('photos.stadium') && worldUI.includes('renderChart') && worldUI.includes('YOUR DATA'), 'world UI photo and evidence-based chart modules missing');
 assert.ok(worldUI.includes('photo-1678281967101') && worldUI.includes('photo-1748112444120') && worldUI.includes('photo-1795546268049'), 'verified editorial football photo assets missing');
