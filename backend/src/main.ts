@@ -373,7 +373,7 @@ const persistSportmonksFixtures = async (fixtures: NormalizedSportsFixture[]) =>
           teamStatistics: fixture.teamStatistics,
           source: 'sportmonks'
         }
-      } as Prisma.InputJsonValue;
+      } as unknown as Prisma.InputJsonValue;
       await tx.match.upsert({
         where: { id: fixture.id },
         create: {

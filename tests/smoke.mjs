@@ -96,7 +96,7 @@ assert.ok(geoV67.includes('sportsProviderReady()') && geoV67.includes('N.api.hea
 assert.ok(geoV67.includes('capabilities.geospatial ? sessionCoordinates?.latitude : undefined') && main.includes('sportsGeospatial:'), 'GPS transmission must require a provider with geospatial capabilities');
 assert.ok(main.includes('let sportmonksRetryAt = 0') && main.includes('SPORTS_PROVIDER_BACKOFF'), 'provider quota/error cooldown missing');
 assert.ok(app.includes('N.matchesSource = response.source') && app.includes("status === 'LIVE'") && app.includes("groups.push('replay')"), 'provider fixture mapping/status grouping missing');
-assert.ok(app.includes('followed.find(m=>m.status===\'LIVE\')') && ten.includes("velqor:matcheschange"), 'followed-team match priority / Home refresh missing');
+assert.ok(app.includes('followed.find(m=>m.status===\'LIVE\')') && velqorTen.includes("velqor:matcheschange"), 'followed-team match priority / Home refresh missing');
 assert.ok(geoV67.includes('N.api.recommendations') && geoV67.includes('remoteRecommendations'), 'server-backed regional recommendation flow missing');
 assert.ok(intelligenceUiV67.includes('payloadMetadata.timeline.events'), 'provider timeline payload adapter missing');
 assert.ok(intelligenceUiV67.includes('providerUnavailable') && intelligenceUiV67.includes('providerStatistics') && intelligenceUiV67.includes('hasApprovedProvenance'), 'provider lineup/availability/statistics UI missing');
