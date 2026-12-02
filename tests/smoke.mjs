@@ -51,7 +51,7 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
-assert.ok(sw.includes("const VERSION='6.9.0'"), 'service-worker version mismatch');
+assert.ok(sw.includes("const VERSION='6.9.1'"), 'service-worker version mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
 new vm.Script(intelligence, { filename: 'velqor-intelligence-v69.js' });
@@ -61,9 +61,9 @@ assert.ok(intelligenceCss.includes('.vq-matchup') && intelligenceCss.includes('.
 assert.ok(intelligenceCss.includes('photo-1706675780107') && intelligenceCss.includes('photo-1752681304917'), 'matchday photography missing');
 assert.ok(core.includes("legacyBackupKeys: ['noviq-v5.2-backup'"), 'legacy backup migration key missing');
 assert.ok(prelaunchCss.includes('#identityGate'), 'auth gate wrapper must occupy viewport');
-assert.ok(core.includes("version: '6.9.0'") && core.includes("storageKey: 'velqor-v6.9-state'"));
+assert.ok(core.includes("version: '6.9.1'") && core.includes("storageKey: 'velqor-v6.9-state'"));
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
-assert.ok(platform.includes("version:'6.9.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
+assert.ok(platform.includes("version:'6.9.1'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
 assert.ok(app.includes('data-testid="save-thesis"') && app.includes('data-testid="replay"'));
 assert.ok(!app.includes('alert(') && !app.includes('confirm('));
 assert.ok(a11y.includes("child.setAttribute('inert'"));
