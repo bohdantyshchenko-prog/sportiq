@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const files=['index.html','styles-v52.css','mvp-beta.css','prelaunch-v61.css','polyfills-v52.js','runtime-config.js','auth-client.js','api-client.js','data.js','core-v52.js','platform-v6.js','app-v52.js','a11y-v52.js','mvp-beta.js','prelaunch-v61.js','sw-v52.js','manifest.webmanifest'];
+const files=['index.html','styles-v52.css','mvp-beta.css','prelaunch-v61.css','polyfills-v52.js','runtime-config.js','auth-client.js','api-client.js','data.js','core-v52.js','platform-v6.js','app-v52.js','a11y-v52.js','mvp-beta.js','prelaunch-v61.js','velqor-intelligence-v69.js','velqor-intelligence-v69.css','velqor-design-v70.css','sw-v52.js','manifest.webmanifest'];
 const sizes=Object.fromEntries(files.map(file=>[file,fs.statSync(file).size]));
 const total=Object.values(sizes).reduce((sum,size)=>sum+size,0);
 const budgets={total:520_000,javascript:340_000,css:170_000,html:22_000};
