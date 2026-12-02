@@ -4,7 +4,7 @@
 
 VELQOR combines sports-decision training with a football intelligence workspace. The existing Diagnostic → AI Briefing → Match Thesis → Decision Replay → Sports IQ loop remains intact.
 
-## VELQOR 6.9 — Match Intelligence
+## VELQOR 6.9.2 — Visual refinement\n\nThe 6.9.2 visual pass adds a photographic matchday home hero, cinematic match/team/player panels, clearer editorial hierarchy, refined metric bars and circular form scores, responsive spacing, and reduced-motion-safe transitions. Decorative photography is remote; gradient fallbacks preserve layout when images are unavailable or the app is offline.\n\n## VELQOR 6.9 — Match Intelligence
 
 - **Match Intelligence:** team-v-team tactical profile comparison across attack, pressing, build-up, defence and transitions.
 - **Contextual Form:** five-match form index that exposes its inputs: result points, illustrative opponent quality, home/away context and recovery time.
