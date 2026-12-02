@@ -54,6 +54,9 @@ jobs:
           await page.locator('[data-auth-local]').click();
           await page.locator('[data-testid="start-onboarding"]').click();
           await page.locator('#modal button[data-action="close"]').click();
+          await page.addStyleTag({ content: '.bottom-nav{position:static!important;inset:auto!important;transform:none!important;width:100%!important;margin:18px auto 0!important}.vq-tabs{position:static!important}' });
+          await page.waitForTimeout(900);
+          await page.screenshot({ path: 'velqor-home-iphone.png', fullPage: true });
           await page.locator('[data-nav="velqor"]').waitFor();
           await page.locator('[data-nav="velqor"]').click();
           await page.locator('.vq-match-hero').waitFor({ state: 'visible' });
@@ -82,7 +85,6 @@ jobs:
           if (!matchDiagnostics.pageHead?.text?.trim() || !matchDiagnostics.matchHero?.text?.trim()) {
             throw new Error('Match Intelligence hero content did not render.');
           }
-          await page.addStyleTag({ content: '.bottom-nav{position:static!important;inset:auto!important;transform:none!important;width:100%!important;margin:18px auto 0!important}.vq-tabs{position:static!important}' });
           await page.waitForTimeout(1000);
           await page.screenshot({ path: 'velqor-match-intelligence-iphone.png', fullPage: true });
           await page.locator('[data-vq-view="teams"]').click();
