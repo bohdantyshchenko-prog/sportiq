@@ -53,7 +53,7 @@ jobs:
           await page.locator('#identityGate').waitFor();
           await page.locator('[data-auth-local]').click();
           await page.locator('[data-testid="start-onboarding"]').click();
-          await page.locator('#modal [data-action="close"]').click();
+          await page.locator('#modal button[data-action="close"]').click();
           await page.locator('[data-nav="velqor"]').waitFor();
           await page.locator('[data-nav="velqor"]').click();
           await page.locator('.vq-matchup').waitFor();
