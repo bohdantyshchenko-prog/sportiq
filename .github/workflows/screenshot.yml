@@ -1,4 +1,4 @@
-name: VELQOR Design Screenshots
+name: VELQOR 6.9.2 Design Screenshots
 
 on:
   pull_request:
@@ -26,7 +26,7 @@ jobs:
         run: npm audit --audit-level=high
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
-      - name: Start NOVIQ
+      - name: Start VELQOR
         run: |
           python3 -m http.server 4173 > /tmp/noviq-server.log 2>&1 &
           for i in {1..20}; do
@@ -49,14 +49,14 @@ jobs:
           });
           const page = await context.newPage();
           await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-          await page.waitForTimeout(700);
+          await page.waitForTimeout(900);
           await page.locator('#identityGate').waitFor();
           await page.locator('[data-auth-local]').click();
           await page.locator('[data-testid="start-onboarding"]').click();
           await page.locator('#modal button[data-action="close"]').click();
           await page.locator('[data-nav="velqor"]').waitFor();
           await page.locator('[data-nav="velqor"]').click();
-          await page.locator('.vq-matchup').waitFor();
+          await page.locator('.vq-match-hero').waitFor({ state: 'visible' });
           await page.addStyleTag({ content: '.bottom-nav{position:static!important;inset:auto!important;transform:none!important;width:100%!important;margin:18px auto 0!important}.vq-tabs{position:static!important}' });
           await page.waitForTimeout(450);
           await page.screenshot({ path: 'velqor-match-intelligence-iphone.png', fullPage: true });
@@ -77,6 +77,6 @@ jobs:
           EOF
       - uses: actions/upload-artifact@v4
         with:
-          name: velqor-6.9-design-screenshots
+          name: velqor-6.9.2-design-screenshots
           path: velqor-*-iphone.png
           if-no-files-found: error
