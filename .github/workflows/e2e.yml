@@ -74,7 +74,7 @@ jobs:
           const after = Number((await page.locator('#sportsIq').textContent()).replace(/\D/g, ''));
           if (!(after > before)) throw new Error('Sports IQ did not increase after scored Replay');
           await page.reload({ waitUntil: 'networkidle' });
-          const state = await page.evaluate(() => JSON.parse(localStorage.getItem('noviq-v5.2-state')));
+          const state = await page.evaluate(() => JSON.parse(localStorage.getItem('velqor-v6.9-state')));
           if (state.theses.length !== 1 || state.replays.length !== 1 || state.completedReplayIds.length !== 1) throw new Error('Durable history did not persist');
           const beta = await page.evaluate(() => ({ metrics: window.NOVIQ.beta.metrics(), report: window.NOVIQ.beta.report() }));
           if (!beta.metrics.briefingDays.length || !beta.metrics.thesisDays.length || !beta.metrics.replayDays.length) throw new Error('Beta decision-loop metrics are incomplete');
