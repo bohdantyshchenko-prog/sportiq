@@ -306,3 +306,36 @@ html[data-theme="light"].velqor-ready .step{background:linear-gradient(145deg,#f
   @keyframes velqor-iq-pulse{50%{box-shadow:0 0 0 12px rgba(195,255,120,.025),0 17px 48px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.16)}}
 }
 @media(prefers-reduced-motion:reduce){.velqor-ready .hero,.velqor-ready .match-card,.velqor-ready .iq{animation:none!important;transition:none!important}}
+
+
+/* VELQOR 6.9.2 — enforce photo layer over legacy hero shorthand */
+html.velqor-ready .hero{
+  background-color:#101a14;
+  background-image:
+    linear-gradient(90deg,rgba(4,9,7,.76) 0%,rgba(5,11,8,.56) 47%,rgba(5,10,8,.2) 100%),
+    linear-gradient(0deg,rgba(4,8,6,.72) 0%,transparent 65%),
+    var(--vq-photo-stadium,linear-gradient(145deg,#1a2b1e,#101719));
+  background-size:cover,cover,cover;
+  background-position:center,center,center 48%;
+}
+html.velqor-ready .match-card{
+  background-color:#101711;
+  background-image:
+    linear-gradient(90deg,rgba(5,10,8,.84),rgba(5,10,8,.55) 52%,rgba(5,10,8,.24)),
+    linear-gradient(0deg,rgba(5,9,7,.86),transparent 70%),
+    var(--vq-photo-action,var(--vq-photo-stadium,linear-gradient(145deg,#17251b,#101719)));
+  background-size:cover,cover,cover;
+  background-position:center,center,center 42%;
+}
+html[data-theme="light"].velqor-ready .hero{
+  background-image:
+    linear-gradient(90deg,rgba(9,16,9,.72),rgba(9,16,9,.53) 52%,rgba(9,16,9,.22)),
+    linear-gradient(0deg,rgba(9,16,9,.72),transparent 66%),
+    var(--vq-photo-stadium,linear-gradient(145deg,#edf4e5,#fff));
+}
+html[data-theme="light"].velqor-ready .match-card{
+  background-image:
+    linear-gradient(90deg,rgba(9,16,9,.78),rgba(9,16,9,.52) 52%,rgba(9,16,9,.24)),
+    linear-gradient(0deg,rgba(9,16,9,.8),transparent 70%),
+    var(--vq-photo-action,var(--vq-photo-stadium));
+}
