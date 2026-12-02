@@ -8,7 +8,7 @@
   const localeMap = { ru: 'ru-RU', uk: 'uk-UA', en: 'en-US' };
 
   N.config = {
-    version: '6.9.0', schemaVersion: 7, storageKey: 'velqor-v6.9-state', backupKey: 'velqor-v6.9-backup',
+    version: '6.9.1', schemaVersion: 7, storageKey: 'velqor-v6.9-state', backupKey: 'velqor-v6.9-backup',
     legacyKeys: ['noviq-v5.2-state','noviq-v5.1-state','noviq-v5-state','noviq-v4.1-state','noviq-v4-state','noviq-v3.3-state'],
     legacyBackupKeys: ['noviq-v5.2-backup','noviq-v5.1-backup','noviq-v5-backup'],
     provider: 'VELQOR Curated Intelligence Pack', buildDate: '2026-12-02'
