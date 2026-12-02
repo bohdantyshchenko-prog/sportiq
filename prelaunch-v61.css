@@ -407,3 +407,5 @@ body.identity-locked { overflow: hidden; }
   .identity-panel{animation:identity-rise .45s cubic-bezier(.2,.8,.2,1) both}
   @keyframes identity-rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 }
+
+.identity-panel .identity-name[hidden]{display:none!important}
