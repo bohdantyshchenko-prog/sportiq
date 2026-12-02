@@ -150,6 +150,12 @@ jobs:
           await cloudPage.locator('#identityForm [name="password"]').fill('correct-horse-battery');
           await cloudPage.locator('#identityForm button[type="submit"]').click();
           await cloudPage.locator('#identityGate').waitFor({ state: 'detached' });
+          if (await cloudPage.getByTestId('start-onboarding').count()) {
+            await cloudPage.getByTestId('start-onboarding').click();
+            if (await cloudPage.locator('#modal.open').count()) {
+              await cloudPage.locator('#modal button[data-action="close"]').click();
+            }
+          }
           const storedSession = await cloudPage.evaluate(() => JSON.parse(localStorage.getItem('noviq-auth-session-v2')));
           if (!storedSession?.accessToken || storedSession?.password) throw new Error('Cloud session persistence contract is invalid');
           await cloudPage.locator('[data-nav="profile"]').click();
