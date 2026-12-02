@@ -409,3 +409,6 @@ body.identity-locked { overflow: hidden; }
 }
 
 .identity-panel .identity-name[hidden]{display:none!important}
+
+/* Keep the auth gate wrapper measurable for accessibility and browser automation. */
+#identityGate{position:fixed;inset:0;z-index:4999;}
