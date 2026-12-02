@@ -1142,3 +1142,65 @@ html[data-theme="light"].velqor-ready .bottom-nav button[aria-current="page"] {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* VELQOR 7.0.1 — screenshot QA refinements */
+.velqor-ready .journey { display: none !important; }
+.velqor-ready .mvp-mission {
+  margin: 16px 0 4px; padding: 17px 18px; border: 1px solid var(--line);
+  border-radius: 13px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 58%), var(--surface);
+  box-shadow: none;
+}
+.velqor-ready .mvp-mission.complete { border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }
+.velqor-ready .mvp-mission h2 { margin: 7px 0 5px; font-size: 19px; letter-spacing: -.045em; }
+.velqor-ready .mvp-mission p { color: var(--muted); font-size: 13px; line-height: 1.48; }
+.velqor-ready .mvp-badge { padding: 5px 8px; border-radius: 6px; font-size: 9px; letter-spacing: .11em; }
+.velqor-ready .mvp-progress { gap: 8px; }
+.velqor-ready .mvp-progress-step { gap: 5px; font-size: 10px; }
+.velqor-ready .mvp-progress-step i { height: 4px; border-radius: 2px; }
+.velqor-ready .mvp-progress-step b { font-size: 10px; }
+
+/* Sub-page heading is typographic; the feature hero carries the photo. */
+.velqor-ready .vq-intelligence { gap: 14px; }
+.velqor-ready .vq-page-head {
+  display: block; min-height: 0; margin: 4px 0 0; padding: 8px 2px 3px;
+  overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.velqor-ready .vq-page-head::before,
+.velqor-ready .vq-page-head::after { display: none !important; content: none !important; }
+.velqor-ready .vq-page-head h1 {
+  max-width: 18ch; margin: 7px 0; color: var(--text);
+  font-size: clamp(30px, 6vw, 39px); line-height: 1.02; letter-spacing: -.065em;
+}
+.velqor-ready .vq-page-head p { max-width: 48ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.velqor-ready .vq-page-head .vq-kicker { color: var(--accent); font-size: 10px; }
+.velqor-ready .vq-demo-pill {
+  margin-top: 9px; border-color: var(--line); border-radius: 6px;
+  background: var(--surface-2); color: var(--text); font-size: 9px;
+}
+.velqor-ready .vq-tabs { margin: 1px 0 2px; }
+.velqor-ready .vq-tabs button { min-height: 43px; font-size: 10px; }
+.velqor-ready .vq-match-top { font-size: 9px; }
+.velqor-ready .vq-match-select-label { font-size: 9px; }
+.velqor-ready .vq-match-select { min-height: 48px; font-size: 12px; }
+.velqor-ready .vq-match-team b { font-size: clamp(13px, 3.7vw, 17px); }
+.velqor-ready .vq-match-team small { font-size: 9px; }
+.velqor-ready .vq-match-styles { font-size: 10px; }
+.velqor-ready .vq-metric-label { font-size: 11px; }
+.velqor-ready .vq-metric-label b { font-size: 12px; }
+.velqor-ready .vq-section-head h2 { font-size: clamp(22px, 4.5vw, 28px); }
+.velqor-ready .vq-player-stats article,
+.velqor-ready .vq-form-card,
+.velqor-ready .vq-section .vq-panel { border-radius: 12px; }
+.velqor-ready .vq-player-stats article { padding: 13px; }
+
+@media (max-width: 560px) {
+  .velqor-ready .vq-page-head { padding: 6px 1px 1px; }
+  .velqor-ready .vq-page-head h1 { font-size: 33px; }
+  .velqor-ready .vq-page-head p { font-size: 12px; }
+  .velqor-ready .vq-tabs button { min-height: 42px; font-size: 10px; }
+  .velqor-ready .vq-match-team b { font-size: 13px; }
+  .velqor-ready .vq-match-team small,
+  .velqor-ready .vq-match-styles { font-size: 9px; }
+}
