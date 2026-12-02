@@ -57,17 +57,21 @@ jobs:
           await page.locator('[data-nav="velqor"]').waitFor();
           await page.locator('[data-nav="velqor"]').click();
           await page.locator('.vq-matchup').waitFor();
-          await page.waitForTimeout(350);
+          await page.addStyleTag({ content: '.bottom-nav{position:static!important;inset:auto!important;transform:none!important;width:100%!important;margin:18px auto 0!important}.vq-tabs{position:static!important}' });
+          await page.waitForTimeout(450);
           await page.screenshot({ path: 'velqor-match-intelligence-iphone.png', fullPage: true });
           await page.locator('[data-vq-view="teams"]').click();
           await page.locator('.vq-team-hero').waitFor();
+          await page.waitForTimeout(450);
           await page.screenshot({ path: 'velqor-team-intelligence-iphone.png', fullPage: true });
           await page.locator('[data-vq-view="players"]').click();
           await page.locator('.vq-player-hero').waitFor();
+          await page.waitForTimeout(450);
           await page.screenshot({ path: 'velqor-player-intelligence-iphone.png', fullPage: true });
           await page.locator('[data-vq-view="game"]').click();
           await page.locator('.vq-game-card').waitFor();
           await page.locator('[data-vq-state="red"]').click();
+          await page.waitForTimeout(450);
           await page.screenshot({ path: 'velqor-game-state-iphone.png', fullPage: true });
           await browser.close();
           EOF
