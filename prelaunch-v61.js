@@ -319,7 +319,7 @@
           N.storage.save({ backup: false });
         }
         dialog.close();
-        queueProfileRender();
+        renderProfile();
       } catch (error) {
         $('[role="status"]', form).textContent = t('syncFailed');
         N.platform?.capture?.(error, { area: 'profile-save' });
