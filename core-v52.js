@@ -10,6 +10,7 @@
   N.config = {
     version: '6.9.0', schemaVersion: 7, storageKey: 'velqor-v6.9-state', backupKey: 'velqor-v6.9-backup',
     legacyKeys: ['noviq-v5.2-state','noviq-v5.1-state','noviq-v5-state','noviq-v4.1-state','noviq-v4-state','noviq-v3.3-state'],
+    legacyBackupKeys: ['noviq-v5.2-backup','noviq-v5.1-backup','noviq-v5-backup'],
     provider: 'VELQOR Curated Intelligence Pack', buildDate: '2026-08-04'
   };
 
@@ -102,7 +103,7 @@
 
   N.storage = {
     load(){
-      for (const key of [N.config.storageKey, ...N.config.legacyKeys, N.config.backupKey]) {
+      for (const key of [N.config.storageKey, ...N.config.legacyKeys, N.config.backupKey, ...(N.config.legacyBackupKeys || [])]) {
         try { const raw=localStorage.getItem(key); if(!raw) continue; const candidate=JSON.parse(raw); const state=migrate(candidate.state || candidate); if(validate(state)){localStorage.setItem(N.config.storageKey,JSON.stringify(state));return state;} } catch(error){console.warn('NOVIQ storage read failed',key,error);}
       }
       return migrate(defaults);
