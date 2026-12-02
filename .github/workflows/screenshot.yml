@@ -1,4 +1,4 @@
-name: NOVIQ Screenshot
+name: VELQOR Design Screenshots
 
 on:
   pull_request:
@@ -49,12 +49,30 @@ jobs:
           });
           const page = await context.newPage();
           await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-          await page.waitForTimeout(2500);
-          await page.screenshot({ path: 'noviq-live-iphone.png', fullPage: true });
+          await page.waitForTimeout(700);
+          await page.locator('#identityGate').waitFor();
+          await page.locator('[data-auth-local]').click();
+          await page.locator('[data-testid="start-onboarding"]').click();
+          await page.locator('#modal [data-action="close"]').click();
+          await page.locator('[data-nav="velqor"]').waitFor();
+          await page.locator('[data-nav="velqor"]').click();
+          await page.locator('.vq-matchup').waitFor();
+          await page.waitForTimeout(350);
+          await page.screenshot({ path: 'velqor-match-intelligence-iphone.png', fullPage: true });
+          await page.locator('[data-vq-view="teams"]').click();
+          await page.locator('.vq-team-hero').waitFor();
+          await page.screenshot({ path: 'velqor-team-intelligence-iphone.png', fullPage: true });
+          await page.locator('[data-vq-view="players"]').click();
+          await page.locator('.vq-player-hero').waitFor();
+          await page.screenshot({ path: 'velqor-player-intelligence-iphone.png', fullPage: true });
+          await page.locator('[data-vq-view="game"]').click();
+          await page.locator('.vq-game-card').waitFor();
+          await page.locator('[data-vq-state="red"]').click();
+          await page.screenshot({ path: 'velqor-game-state-iphone.png', fullPage: true });
           await browser.close();
           EOF
       - uses: actions/upload-artifact@v4
         with:
-          name: noviq-live-screenshot
-          path: noviq-live-iphone.png
+          name: velqor-6.9-design-screenshots
+          path: velqor-*-iphone.png
           if-no-files-found: error
