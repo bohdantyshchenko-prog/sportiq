@@ -119,11 +119,13 @@
     if ($('#identityGate')) return;
     if (!force && (N.session || localPreview())) return;
     const wrapper = document.createElement('div');
-    wrapper.id = 'identityGate';
     wrapper.innerHTML = gateMarkup();
-    document.body.append(wrapper);
+    const gate = wrapper.firstElementChild;
+    if (!gate) return;
+    gate.id = 'identityGate';
+    document.body.append(gate);
     document.body.classList.add('identity-locked');
-    if (message) $('.identity-status', wrapper)?.replaceChildren(document.createTextNode(message));
+    if (message) $('.identity-status', gate)?.replaceChildren(document.createTextNode(message));
     setTimeout(() => $('#identityGate input, #identityGate [data-auth-local]')?.focus(), 0);
   }
 
