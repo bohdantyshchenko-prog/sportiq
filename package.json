@@ -1,7 +1,7 @@
 {
   "name": "velqor-match-intelligence",
   "private": true,
-  "version": "6.9.1",
+  "version": "6.9.2",
   "type": "module",
   "scripts": {
     "audit": "npm audit --audit-level=high",
