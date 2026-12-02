@@ -1,4 +1,4 @@
-name: VELQOR 6.9.2 Design Screenshots
+name: VELQOR 6.9.3 Editorial Design Screenshots
 
 on:
   pull_request:
@@ -104,6 +104,6 @@ jobs:
           EOF
       - uses: actions/upload-artifact@v4
         with:
-          name: velqor-6.9.2-design-screenshots
+          name: velqor-6.9.3-editorial-screenshots
           path: velqor-*-iphone.png
           if-no-files-found: error
