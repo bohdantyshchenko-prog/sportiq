@@ -96,6 +96,7 @@ for (const token of [
 ]) assert.ok(prelaunch.includes(token), `prelaunch missing ${token}`);
 assert.ok(!prelaunch.includes("matches:(N.matches"), 'client must not synchronize shared match records');
 assert.ok(prelaunchCss.includes('.identity-gate') && prelaunchCss.includes('.prelaunch-profile'));
+assert.ok(prelaunch.includes("gate.id = 'identityGate'"), 'identity gate must own the fixed visible surface');
 
 assert.ok(headers.includes("connect-src 'self' https://*.supabase.co") && !headers.includes("connect-src 'self' https: wss:"));
 assert.ok(headers.includes('Strict-Transport-Security'));
