@@ -14,6 +14,8 @@ const auth = read('auth-client.js');
 const api = read('api-client.js');
 const prelaunch = read('prelaunch-v61.js');
 const prelaunchCss = read('prelaunch-v61.css');
+const intelligence = read('velqor-intelligence-v69.js');
+const intelligenceCss = read('velqor-intelligence-v69.css');
 const headers = read('_headers');
 const privacy = read('privacy.html');
 const terms = read('terms.html');
@@ -33,10 +35,11 @@ assert.deepEqual(scripts, [
   'app-v52.js',
   'a11y-v52.js',
   'mvp-beta.js',
-  'prelaunch-v61.js'
+  'prelaunch-v61.js',
+  'velqor-intelligence-v69.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css']);
-assert.ok(index.includes('NOVIQ 6.1') && manifest.name.includes('6.1'));
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'velqor-intelligence-v69.css']);
+assert.ok(index.includes('VELQOR 6.9') && manifest.name.includes('VELQOR 6.9'));
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
   assert.ok(fs.existsSync(asset), `missing ${asset}`);
@@ -48,11 +51,16 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
-assert.ok(sw.includes("const VERSION='6.1.0'"), 'service-worker version mismatch');
+assert.ok(sw.includes("const VERSION='6.9.0'"), 'service-worker version mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
+new vm.Script(intelligence, { filename: 'velqor-intelligence-v69.js' });
+assert.ok(intelligence.includes('Player Intelligence') && intelligence.includes('Game State'));
+assert.ok(intelligence.includes('DEMO DATA') || intelligence.includes('ДЕМО-ДАННЫЕ'));
+assert.ok(intelligenceCss.includes('.vq-matchup') && intelligenceCss.includes('.vq-scenario'));
+assert.ok(core.includes("version: '6.9.0'") && core.includes("storageKey: 'velqor-v6.9-state'"));
 assert.ok(core.includes("throw new Error('REPLAY_EXISTS')") && core.includes('scoreReplay('));
-assert.ok(platform.includes("version:'6.1.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
+assert.ok(platform.includes("version:'6.9.0'") && platform.includes('cloudIdentity:true') && platform.includes('cloudSync:true'));
 assert.ok(app.includes('data-testid="save-thesis"') && app.includes('data-testid="replay"'));
 assert.ok(!app.includes('alert(') && !app.includes('confirm('));
 assert.ok(a11y.includes("child.setAttribute('inert'"));
