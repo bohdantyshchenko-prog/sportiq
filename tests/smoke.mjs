@@ -16,6 +16,7 @@ const prelaunch = read('prelaunch-v61.js');
 const prelaunchCss = read('prelaunch-v61.css');
 const intelligence = read('velqor-intelligence-v69.js');
 const intelligenceCss = read('velqor-intelligence-v69.css');
+const designCss = read('velqor-design-v70.css');
 const headers = read('_headers');
 const privacy = read('privacy.html');
 const terms = read('terms.html');
@@ -38,7 +39,7 @@ assert.deepEqual(scripts, [
   'prelaunch-v61.js',
   'velqor-intelligence-v69.js'
 ]);
-assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'velqor-intelligence-v69.css']);
+assert.deepEqual(stylesheets, ['styles-v52.css', 'mvp-beta.css', 'prelaunch-v61.css', 'velqor-intelligence-v69.css', 'velqor-design-v70.css']);
 assert.ok(index.includes('VELQOR 6.9') && manifest.name.includes('VELQOR 6.9'));
 
 for (const asset of [...scripts, ...stylesheets, 'manifest.webmanifest', 'icon.svg', 'about.html', 'privacy.html', 'terms.html']) {
@@ -60,6 +61,9 @@ assert.ok(intelligence.includes('vq-match-hero') && intelligence.includes('vq-ma
 assert.ok(intelligenceCss.includes('.vq-match-hero') && intelligenceCss.includes('.vq-match-crest'), 'matchday hero styling missing');
 assert.ok(intelligenceCss.includes('.vq-page-head') && intelligenceCss.includes('.vq-tabs'), 'editorial intelligence header and navigation missing');
 assert.ok(styles.includes('.velqor-ready .hero') && styles.includes('var(--vq-photo-stadium'), 'photographic home hero styling missing');
+assert.ok(designCss.includes('.velqor-ready .hero') && designCss.includes('.vq-page-head') && designCss.includes('.vq-match-hero'), 'VELQOR 7.0 editorial design layer missing');
+assert.ok(designCss.includes('prefers-reduced-motion') && designCss.includes('var(--accent)'), 'editorial design accessibility or theme tokens missing');
+assert.ok(sw.includes("'./velqor-design-v70.css'"), 'editorial design layer missing from offline cache');
 assert.ok(styles.includes('prefers-reduced-motion:reduce'), 'global reduced-motion fallback missing');
 assert.ok(intelligence.includes('DEMO DATA') || intelligence.includes('ДЕМО-ДАННЫЕ'));
 assert.ok(intelligenceCss.includes('.vq-matchup') && intelligenceCss.includes('.vq-scenario'));
