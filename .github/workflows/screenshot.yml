@@ -57,8 +57,33 @@ jobs:
           await page.locator('[data-nav="velqor"]').waitFor();
           await page.locator('[data-nav="velqor"]').click();
           await page.locator('.vq-match-hero').waitFor({ state: 'visible' });
+          const matchDiagnostics = await page.evaluate(() => {
+            const read = (selector) => {
+              const el = document.querySelector(selector);
+              if (!el) return null;
+              const style = getComputedStyle(el);
+              const rect = el.getBoundingClientRect();
+              return {
+                text: el.innerText,
+                display: style.display,
+                visibility: style.visibility,
+                opacity: style.opacity,
+                height: Math.round(rect.height),
+                childCount: el.children.length
+              };
+            };
+            return {
+              activeScreen: document.querySelector('.screen.active')?.dataset.screen,
+              pageHead: read('.vq-page-head'),
+              matchHero: read('.vq-match-hero')
+            };
+          });
+          console.log('VELQOR match screen diagnostics:', JSON.stringify(matchDiagnostics));
+          if (!matchDiagnostics.pageHead?.text?.trim() || !matchDiagnostics.matchHero?.text?.trim()) {
+            throw new Error('Match Intelligence hero content did not render.');
+          }
           await page.addStyleTag({ content: '.bottom-nav{position:static!important;inset:auto!important;transform:none!important;width:100%!important;margin:18px auto 0!important}.vq-tabs{position:static!important}' });
-          await page.waitForTimeout(450);
+          await page.waitForTimeout(1000);
           await page.screenshot({ path: 'velqor-match-intelligence-iphone.png', fullPage: true });
           await page.locator('[data-vq-view="teams"]').click();
           await page.locator('.vq-team-hero').waitFor();
