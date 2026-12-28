@@ -1,7 +1,10 @@
 FROM node:22-alpine AS build
 WORKDIR /app
+RUN npm install --global npm@11.21.2 && test "$(npm --version)" = "11.21.2"
 COPY package.json ./
-RUN npm install --no-audit --no-fund
+RUN npm install --ignore-scripts --no-fund \
+ && npm audit fix --ignore-scripts --no-fund \
+ && npm audit --audit-level=high
 COPY tsconfig.json ./
 COPY prisma ./prisma
 COPY src ./src
