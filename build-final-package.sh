@@ -35,7 +35,7 @@ rsync -a "$ROOT_DIR/" "$STAGE/source/" \
   --exclude='*.log' \
   --exclude='*.zip'
 
-# Build and verify lockfiles inside the staged copy. Do not package node_modules.
+# Generate audited lockfiles in the staged copy; never package node_modules.
 npx --yes npm@11.21.2 --version | grep -Fx '11.21.2'
 (
   cd "$STAGE/source"
@@ -80,17 +80,17 @@ rm -f "$ARCHIVE"
   zip -X -qr "$ARCHIVE" "VELQOR_FINAL_PACKAGE"
 )
 unzip -t "$ARCHIVE" >/dev/null
-if unzip -Z1 "$ARCHIVE" | grep -E '(^|/)\.git(/|$)|(^|/)node_modules(/|$)|(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example
-  echo "Package contains excluded metadata, dependencies or environment files." >&2
+
+ZIP_PATHS="$(unzip -Z1 "$ARCHIVE")"
+if printf '%s\n' "$ZIP_PATHS" | grep -E '(^|/)\.git(/|$)|(^|/)node_modules(/|$)|(^|/)\.env$' >/dev/null; then
+  echo "Package contains forbidden Git metadata, dependencies or a secret .env file." >&2
   exit 1
 fi
-printf 'Created: %s\n' "$ARCHIVE"
-printf 'Archive SHA-256: '
-sha256sum "$ARCHIVE"
- >/dev/null; then
-  echo "Package contains excluded metadata, dependencies or environment files." >&2
+if printf '%s\n' "$ZIP_PATHS" | grep -E '(^|/)\.env\.' | grep -vE '\.env\.example$' >/dev/null; then
+  echo "Package contains an environment file other than the safe .env.example." >&2
   exit 1
 fi
+
 printf 'Created: %s\n' "$ARCHIVE"
 printf 'Archive SHA-256: '
 sha256sum "$ARCHIVE"
