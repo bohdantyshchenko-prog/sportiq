@@ -14,11 +14,11 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 STAGE="$TMP_DIR/VELQOR_FINAL_PACKAGE"
 mkdir -p "$STAGE/source" "$STAGE/PRODUCT" "$STAGE/PROMPTS" "${ROOT_DIR}/dist"
 
-# Copy the complete working source tree while excluding Git metadata, secrets,
-# generated dependencies and temporary build/test output.
+# Copy the full source tree without Git metadata, secrets or generated output.
 rsync -a "$ROOT_DIR/" "$STAGE/source/" \
-  --exclude='.git/' \
-  --exclude='.git*' \
+  --exclude='/.git/' \
+  --exclude='/.gitignore' \
+  --exclude='/.gitattributes' \
   --exclude='node_modules/' \
   --exclude='backend/node_modules/' \
   --exclude='FINAL_PACKAGE/' \
@@ -32,6 +32,23 @@ rsync -a "$ROOT_DIR/" "$STAGE/source/" \
   --exclude='*.log' \
   --exclude='*.zip'
 
+# Build and verify lockfiles inside the staged copy. Do not package node_modules.
+npm install --global npm@11.21.2
+test "$(npm --version)" = "11.21.2"
+(
+  cd "$STAGE/source"
+  npm install --ignore-scripts --no-fund
+  npm audit --audit-level=high
+  rm -rf node_modules
+)
+(
+  cd "$STAGE/source/backend"
+  npm install --ignore-scripts --no-fund
+  npm audit fix --ignore-scripts --no-fund
+  npm audit --audit-level=high
+  rm -rf node_modules
+)
+
 cp -R "$ROOT_DIR/FINAL_PACKAGE/PRODUCT/." "$STAGE/PRODUCT/"
 cp -R "$ROOT_DIR/FINAL_PACKAGE/PROMPTS/." "$STAGE/PROMPTS/"
 cp "$ROOT_DIR/FINAL_PACKAGE/README_RU.md" "$STAGE/README_RU.md"
@@ -44,11 +61,11 @@ Source head SHA: $SOURCE_SHA
 Workflow checkout SHA: $CHECKOUT_SHA
 Frontend package version: $ROOT_VERSION
 Backend package version: $BACKEND_VERSION
-Git metadata: excluded (.git and history are not included)
+Lockfiles: generated and dependency-audited in the staged source copy
+Git metadata: excluded (.git directory and history are not included)
 Secrets: .env files and private credentials are excluded
 EOF
 
-# A manifest of the exact staged contents, excluding the checksum file itself.
 (
   cd "$STAGE"
   find . -type f ! -name 'SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
