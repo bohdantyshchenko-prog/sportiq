@@ -38,6 +38,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pin npm to Arborist-fixed 11.21.2
+        run: |
+          npm install --global npm@11.21.2
+          test "$(npm --version)" = "11.21.2"
       - name: Install backend dependencies
         working-directory: backend
         run: npm install --ignore-scripts --no-fund
