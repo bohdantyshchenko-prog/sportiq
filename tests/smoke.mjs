@@ -52,6 +52,7 @@ for (const script of scripts.filter(script => script !== 'runtime-config.js')) {
 
 assert.ok(!sw.includes("'./runtime-config.js'"), 'runtime config must never be precached');
 assert.ok(sw.includes("pathname.startsWith('/v1/')") && sw.includes("pathname==='/runtime-config.js'"), 'network-only API/config policy missing');
+assert.ok(sw.includes("pathname==='/health'") && sw.includes("pathname==='/ready'"), 'health and readiness probes must bypass the service-worker cache');
 assert.ok(sw.includes("const VERSION='6.9.3'"), 'service-worker version mismatch');
 
 assert.ok(core.includes('schemaVersion:7') || core.includes('schemaVersion: 7'));
