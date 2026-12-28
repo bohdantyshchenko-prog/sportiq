@@ -355,3 +355,60 @@ body.identity-locked { overflow: hidden; }
   .identity-panel *,
   .prelaunch-profile * { animation: none !important; transition: none !important; }
 }
+/* VELQOR identity — premium first impression */
+.identity-gate{
+  background:
+    radial-gradient(ellipse at 74% 10%,rgba(185,255,102,.16),transparent 31%),
+    radial-gradient(ellipse at 18% 76%,rgba(144,124,255,.12),transparent 34%),
+    linear-gradient(180deg,rgba(5,8,10,.94),rgba(7,10,13,.97));
+  backdrop-filter:blur(12px);
+}
+.identity-gate:before{
+  content:"";
+  position:absolute;inset:0;pointer-events:none;opacity:.42;
+  background:
+    linear-gradient(90deg,transparent 49.85%,rgba(185,255,102,.08) 50%,transparent 50.15%),
+    linear-gradient(0deg,transparent 49.85%,rgba(185,255,102,.06) 50%,transparent 50.15%),
+    radial-gradient(ellipse at 50% 112%,transparent 0 27%,rgba(185,255,102,.08) 27.1% 27.25%,transparent 27.35% 36%,rgba(185,255,102,.05) 36.1% 36.25%,transparent 36.35%);
+}
+.identity-panel{
+  border-color:rgba(185,255,102,.18);
+  background:
+    radial-gradient(circle at 100% 0%,rgba(185,255,102,.11),transparent 32%),
+    linear-gradient(150deg,rgba(25,31,34,.96),rgba(11,15,20,.98) 68%);
+  box-shadow:0 42px 110px rgba(0,0,0,.7),inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter:blur(24px);
+}
+.identity-panel:after{
+  content:"";
+  position:absolute;top:-95px;right:-90px;width:230px;height:230px;border-radius:50%;
+  border:1px solid rgba(185,255,102,.12);
+  box-shadow:0 0 0 18px rgba(185,255,102,.025),0 0 0 42px rgba(185,255,102,.018);
+  pointer-events:none;
+}
+.identity-brand{position:relative;z-index:1}
+.identity-mark{border-radius:15px;box-shadow:0 10px 32px rgba(185,255,102,.24)}
+.identity-copy,.identity-tabs,.identity-panel form,.identity-offline,.identity-local,.identity-trust{position:relative;z-index:1}
+.identity-copy h1{letter-spacing:-.065em}
+.identity-primary{
+  background:linear-gradient(115deg,#d5ff9f,#b9ff66 55%,#9fdf4f);
+  box-shadow:0 10px 26px rgba(185,255,102,.17);
+}
+.identity-local{
+  background:rgba(255,255,255,.025);
+  border-color:rgba(185,255,102,.2);
+}
+.identity-local:hover{border-color:rgba(185,255,102,.48);background:rgba(185,255,102,.055)}
+.identity-tabs{border-color:rgba(185,255,102,.15)}
+.identity-tabs button.active{background:rgba(185,255,102,.14);color:#d4ffac}
+@media(prefers-reduced-motion:no-preference){
+  .identity-mark{transition:transform .25s ease}
+  .identity-mark:hover{transform:rotate(-7deg) scale(1.04)}
+  .identity-panel{animation:identity-rise .45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes identity-rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+}
+
+.identity-panel .identity-name[hidden]{display:none!important}
+
+/* Keep the auth gate wrapper measurable for accessibility and browser automation. */
+#identityGate{position:fixed;inset:0;z-index:4999;}

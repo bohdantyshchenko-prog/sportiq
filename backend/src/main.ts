@@ -131,7 +131,7 @@ const syncReplaySchema = z.object({
   thesisClientId: z.string().min(1).max(160),
   reflection: z.string().min(1).max(1000),
   delta: z.number().int().min(0).max(100),
-  evidence: z.record(z.unknown()).default({}),
+  evidence: z.record(z.string(), z.unknown()).default({}),
   createdAt: z.string().datetime().optional()
 }).strict();
 
@@ -216,23 +216,14 @@ const normalizeMatch = (match: any): Prisma.MatchUncheckedCreateInput => ({
   payload: match as Prisma.InputJsonValue
 });
 
-app.get('/health', async () => ({
-  status: 'ok',
-  version: VERSION,
-  integrations: {
-    sports: Boolean(env.FOOTBALL_DATA_TOKEN),
-    ai: Boolean(openai),
-    push: pushConfigured
-  },
-  time: new Date().toISOString()
-}));
+app.get('/health', async () => ({ status: 'ok' }));
 
 app.get('/ready', async (_request, reply) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return { status: 'ready', version: VERSION };
+    return { status: 'ready' };
   } catch {
-    return reply.code(503).send({ status: 'not_ready', version: VERSION });
+    return reply.code(503).send({ status: 'not_ready' });
   }
 });
 
@@ -440,7 +431,7 @@ app.post('/v1/replays', async request => {
     thesisId: z.string().uuid(),
     reflection: z.string().min(1).max(1000),
     score: z.number().int().min(0).max(100),
-    evidence: z.record(z.unknown()).default({})
+    evidence: z.record(z.string(), z.unknown()).default({})
   }).parse(request.body);
   const thesis = await prisma.thesis.findFirst({
     where: { id: input.thesisId, profileId: request.user.id }
@@ -539,7 +530,7 @@ app.post('/v1/ai/ask', { config: { rateLimit: { max: 12, timeWindow: '1 minute' 
   if (!openai) throw notConfigured('AI_NOT_CONFIGURED');
   const input = z.object({
     question: z.string().min(3).max(1000),
-    context: z.record(z.unknown()).default({})
+    context: z.record(z.string(), z.unknown()).default({})
   }).parse(request.body);
   const response = await openai.responses.create({
     model: env.OPENAI_MODEL,

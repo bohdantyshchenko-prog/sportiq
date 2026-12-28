@@ -39,4 +39,28 @@ describe('NOVIQ 6.1 prelaunch backend contracts', () => {
     expect(source).toContain("header('cache-control', 'no-store')");
     expect(source).toContain("const id = z.string().uuid().parse(verified.payload.sub)");
   });
+
+  it('keeps unauthenticated liveness and readiness probes minimal', () => {
+    const healthStart = source.indexOf("app.get('/health'");
+    const readyStart = source.indexOf("app.get('/ready'");
+    const nextRoute = source.indexOf("app.get('/v1/me'", readyStart);
+    const healthRoute = source.slice(healthStart, readyStart);
+    const readyRoute = source.slice(readyStart, nextRoute);
+
+    expect(healthStart).toBeGreaterThanOrEqual(0);
+    expect(readyStart).toBeGreaterThan(healthStart);
+    expect(healthRoute).toContain("app.get('/health', async () => ({ status: 'ok' }));");
+    for (const detail of ['version', 'integrations', 'FOOTBALL_DATA_TOKEN', 'OPENAI_API_KEY', 'VAPID', 'time', 'host']) {
+      expect(healthRoute).not.toContain(detail);
+    }
+
+    expect(readyRoute).toContain("await prisma.$queryRaw`SELECT 1`");
+    expect(readyRoute).toContain("return { status: 'ready' };");
+    expect(readyRoute).toContain("return reply.code(503).send({ status: 'not_ready' });");
+    for (const detail of ['version', 'DATABASE_URL', 'database', 'error']) {
+      expect(readyRoute).not.toContain(detail);
+    }
+
+    expect(source).toContain("if (request.url === '/health' || request.url === '/ready') return");
+  });
 });

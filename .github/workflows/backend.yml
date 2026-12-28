@@ -38,12 +38,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pin npm to Arborist-fixed 11.21.2
+        run: |
+          npm install --global npm@11.21.2
+          test "$(npm --version)" = "11.21.2"
       - name: Install backend dependencies
         working-directory: backend
         run: npm install --ignore-scripts --no-fund
+      - name: Apply compatible security updates
+        working-directory: backend
+        run: npm audit fix --ignore-scripts --no-fund
       - name: Audit backend dependencies
         working-directory: backend
         run: npm audit --audit-level=high
+      - name: Upload resolved backend dependency lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-dependency-lock
+          path: backend/package-lock.json
+          if-no-files-found: warn
       - name: Validate Prisma schema
         working-directory: backend
         run: npx prisma validate

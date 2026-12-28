@@ -74,7 +74,7 @@ jobs:
           const after = Number((await page.locator('#sportsIq').textContent()).replace(/\D/g, ''));
           if (!(after > before)) throw new Error('Sports IQ did not increase after scored Replay');
           await page.reload({ waitUntil: 'networkidle' });
-          const state = await page.evaluate(() => JSON.parse(localStorage.getItem('noviq-v5.2-state')));
+          const state = await page.evaluate(() => JSON.parse(localStorage.getItem('velqor-v6.9-state')));
           if (state.theses.length !== 1 || state.replays.length !== 1 || state.completedReplayIds.length !== 1) throw new Error('Durable history did not persist');
           const beta = await page.evaluate(() => ({ metrics: window.NOVIQ.beta.metrics(), report: window.NOVIQ.beta.report() }));
           if (!beta.metrics.briefingDays.length || !beta.metrics.thesisDays.length || !beta.metrics.replayDays.length) throw new Error('Beta decision-loop metrics are incomplete');
@@ -109,7 +109,7 @@ jobs:
           await context.close();
 
           // Cloud identity contract: real auth/client code with mocked external infrastructure.
-          const cloudContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+          const cloudContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
           const cloudPage = await cloudContext.newPage();
           const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
           const accessToken = `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: '11111111-1111-4111-8111-111111111111', email: 'beta@example.com', exp: Math.floor(Date.now() / 1000) + 3600, user_metadata: { display_name: 'Cloud Analyst' } })}.test`;
@@ -150,6 +150,12 @@ jobs:
           await cloudPage.locator('#identityForm [name="password"]').fill('correct-horse-battery');
           await cloudPage.locator('#identityForm button[type="submit"]').click();
           await cloudPage.locator('#identityGate').waitFor({ state: 'detached' });
+          if (await cloudPage.getByTestId('start-onboarding').count()) {
+            await cloudPage.getByTestId('start-onboarding').click();
+            if (await cloudPage.locator('#modal.open').count()) {
+              await cloudPage.locator('#modal button[data-action="close"]').click();
+            }
+          }
           const storedSession = await cloudPage.evaluate(() => JSON.parse(localStorage.getItem('noviq-auth-session-v2')));
           if (!storedSession?.accessToken || storedSession?.password) throw new Error('Cloud session persistence contract is invalid');
           await cloudPage.locator('[data-nav="profile"]').click();

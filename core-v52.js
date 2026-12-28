@@ -8,9 +8,10 @@
   const localeMap = { ru: 'ru-RU', uk: 'uk-UA', en: 'en-US' };
 
   N.config = {
-    version: '5.2.0', schemaVersion: 7, storageKey: 'noviq-v5.2-state', backupKey: 'noviq-v5.2-backup',
-    legacyKeys: ['noviq-v5.1-state','noviq-v5-state','noviq-v4.1-state','noviq-v4-state','noviq-v3.3-state'],
-    provider: 'NOVIQ Curated Intelligence Pack', buildDate: '2026-08-04'
+    version: '6.9.3', schemaVersion: 7, storageKey: 'velqor-v6.9-state', backupKey: 'velqor-v6.9-backup',
+    legacyKeys: ['noviq-v5.2-state','noviq-v5.1-state','noviq-v5-state','noviq-v4.1-state','noviq-v4-state','noviq-v3.3-state'],
+    legacyBackupKeys: ['noviq-v5.2-backup','noviq-v5.1-backup','noviq-v5-backup'],
+    provider: 'VELQOR Curated Intelligence Pack', buildDate: '2026-12-02'
   };
 
   N.copy = {
@@ -19,7 +20,7 @@
       hero:'Думай о спорте точнее.', heroCopy:'Отдели факты от предположений, зафиксируй решение и проверь качество мышления после матча.', continue:'Продолжить цикл',
       today:'Главное решение сегодня', allMatches:'Все матчи', snapshot:'Что важно сейчас', calibration:'Калибровка', activePattern:'Активный паттерн',
       matchCenter:'Матчи для анализа', all:'Все', forYou:'Для тебя', live:'В эфире', replay:'Replay', empty:'В этом разделе матчей нет.',
-      briefing:'AI Briefing', createThesis:'Создать Thesis', facts:'Факты', signals:'Сигналы', unknowns:'Неизвестное', confidence:'Уверенность', source:'Источник',
+      briefing:'AI-сводка', createThesis:'Создать тезис', facts:'Факты', signals:'Сигналы', unknowns:'Неизвестное', confidence:'Уверенность', source:'Источник',
       diagnostic:'Диагностика', diagnosticQuestion:'Насколько уверенно ты обычно оцениваешь матч до подтверждённых составов?',
       scenario:'Как будет развиваться матч?', reason:'Какие факты поддерживают гипотезу?', risk:'Что может сделать гипотезу неверной?', save:'Зафиксировать решение',
       required:'Нужен содержательный ответ от 12 символов.', duplicate:'Ответы должны описывать разные аспекты решения.', saved:'Решение зафиксировано.',
@@ -27,16 +28,16 @@
       aiTitle:'Проверь свою мысль', aiCopy:'Локальный анализатор использует текущий Thesis, калибровку и прошлые Replay. Он не выдаёт прогноз за факт.', askPlaceholder:'Почему моя уверенность может быть завышена?', analyze:'Анализировать', conclusion:'Вывод', alternative:'Альтернатива',
       local:'Прогресс хранится на этом устройстве.', loops:'Циклы', export:'Экспорт данных', import:'Импорт данных', health:'Состояние приложения', reset:'Сбросить прогресс',
       healthy:'Все локальные проверки пройдены.', resetConfirm:'Удалить локальный прогресс?', resetBody:'Будут удалены Thesis, Replay, Sports IQ и настройки на этом устройстве.', cancel:'Отмена', confirm:'Удалить',
-      invalidBackup:'Файл не является корректной резервной копией NOVIQ.', restorePreview:'Проверить резервную копию', restore:'Восстановить', restored:'Данные восстановлены.',
+      invalidBackup:'Файл не является корректной резервной копией VELQOR.', restorePreview:'Проверить резервную копию', restore:'Восстановить', restored:'Данные восстановлены.',
       onboarding:'Не угадывай. Учись принимать решения.', onboardingCopy:'Короткий цикл превращает просмотр матча в тренировку спортивного мышления.', start:'Начать',
-      updateReady:'Доступна новая версия NOVIQ.', reload:'Обновить', close:'Закрыть', loading:'Анализирую аргументы…', error:'Не удалось выполнить действие. Повтори попытку.'
+      updateReady:'Доступна новая версия VELQOR.', reload:'Обновить', close:'Закрыть', loading:'Анализирую аргументы…', error:'Не удалось выполнить действие. Повтори попытку.'
     },
     uk: {
       skip:'Перейти до вмісту', home:'Головна', matches:'Матчі', ai:'AI', profile:'Профіль', appearance:'Оформлення', language:'Мова',
       hero:'Думай про спорт точніше.', heroCopy:'Відокрем факти від припущень, зафіксуй рішення та перевір якість мислення після матчу.', continue:'Продовжити цикл',
       today:'Головне рішення сьогодні', allMatches:'Усі матчі', snapshot:'Що важливо зараз', calibration:'Калібрування', activePattern:'Активний патерн',
       matchCenter:'Матчі для аналізу', all:'Усі', forYou:'Для тебе', live:'Наживо', replay:'Replay', empty:'У цьому розділі матчів немає.',
-      briefing:'AI Briefing', createThesis:'Створити Thesis', facts:'Факти', signals:'Сигнали', unknowns:'Невідоме', confidence:'Впевненість', source:'Джерело',
+      briefing:'AI-звіт', createThesis:'Створити тезу', facts:'Факти', signals:'Сигнали', unknowns:'Невідоме', confidence:'Впевненість', source:'Джерело',
       diagnostic:'Діагностика', diagnosticQuestion:'Наскільки впевнено ти зазвичай оцінюєш матч до підтверджених складів?',
       scenario:'Як розвиватиметься матч?', reason:'Які факти підтримують гіпотезу?', risk:'Що може зробити гіпотезу хибною?', save:'Зафіксувати рішення',
       required:'Потрібна змістовна відповідь від 12 символів.', duplicate:'Відповіді мають описувати різні аспекти рішення.', saved:'Рішення зафіксовано.',
@@ -44,9 +45,9 @@
       aiTitle:'Перевір свою думку', aiCopy:'Локальний аналізатор використовує поточний Thesis, калібрування та попередні Replay. Він не видає прогноз за факт.', askPlaceholder:'Чому моя впевненість може бути завищена?', analyze:'Аналізувати', conclusion:'Висновок', alternative:'Альтернатива',
       local:'Прогрес зберігається на цьому пристрої.', loops:'Цикли', export:'Експорт даних', import:'Імпорт даних', health:'Стан застосунку', reset:'Скинути прогрес',
       healthy:'Усі локальні перевірки пройдено.', resetConfirm:'Видалити локальний прогрес?', resetBody:'Буде видалено Thesis, Replay, Sports IQ і налаштування на цьому пристрої.', cancel:'Скасувати', confirm:'Видалити',
-      invalidBackup:'Файл не є коректною резервною копією NOVIQ.', restorePreview:'Перевірити резервну копію', restore:'Відновити', restored:'Дані відновлено.',
+      invalidBackup:'Файл не є коректною резервною копією VELQOR.', restorePreview:'Перевірити резервну копію', restore:'Відновити', restored:'Дані відновлено.',
       onboarding:'Не вгадуй. Вчися приймати рішення.', onboardingCopy:'Короткий цикл перетворює перегляд матчу на тренування спортивного мислення.', start:'Почати',
-      updateReady:'Доступна нова версія NOVIQ.', reload:'Оновити', close:'Закрити', loading:'Аналізую аргументи…', error:'Не вдалося виконати дію. Повтори спробу.'
+      updateReady:'Доступна нова версія VELQOR.', reload:'Оновити', close:'Закрити', loading:'Аналізую аргументи…', error:'Не вдалося виконати дію. Повтори спробу.'
     },
     en: {
       skip:'Skip to content', home:'Home', matches:'Matches', ai:'AI', profile:'Profile', appearance:'Appearance', language:'Language',
@@ -61,9 +62,9 @@
       aiTitle:'Challenge your thinking', aiCopy:'The local analyzer uses the current Thesis, calibration, and past Replays. It never presents a prediction as fact.', askPlaceholder:'Why might my confidence be too high?', analyze:'Analyze', conclusion:'Conclusion', alternative:'Alternative',
       local:'Progress is stored on this device.', loops:'Loops', export:'Export data', import:'Import data', health:'App health', reset:'Reset progress',
       healthy:'All local checks passed.', resetConfirm:'Delete local progress?', resetBody:'This removes Thesis, Replay, Sports IQ, and settings from this device.', cancel:'Cancel', confirm:'Delete',
-      invalidBackup:'This file is not a valid NOVIQ backup.', restorePreview:'Review backup', restore:'Restore', restored:'Data restored.',
+      invalidBackup:'This file is not a valid VELQOR backup.', restorePreview:'Review backup', restore:'Restore', restored:'Data restored.',
       onboarding:'Do not guess. Learn to decide.', onboardingCopy:'A short loop turns watching a match into sports-thinking practice.', start:'Start',
-      updateReady:'A new NOVIQ version is available.', reload:'Update', close:'Close', loading:'Analyzing evidence…', error:'The action failed. Try again.'
+      updateReady:'A new VELQOR version is available.', reload:'Update', close:'Close', loading:'Analyzing evidence…', error:'The action failed. Try again.'
     }
   };
 
@@ -102,13 +103,13 @@
 
   N.storage = {
     load(){
-      for (const key of [N.config.storageKey, ...N.config.legacyKeys, N.config.backupKey]) {
+      for (const key of [N.config.storageKey, ...N.config.legacyKeys, N.config.backupKey, ...(N.config.legacyBackupKeys || [])]) {
         try { const raw=localStorage.getItem(key); if(!raw) continue; const candidate=JSON.parse(raw); const state=migrate(candidate.state || candidate); if(validate(state)){localStorage.setItem(N.config.storageKey,JSON.stringify(state));return state;} } catch(error){console.warn('NOVIQ storage read failed',key,error);}
       }
       return migrate(defaults);
     },
     save({backup=true}={}){N.state.updatedAt=now();const raw=JSON.stringify(N.state);localStorage.setItem(N.config.storageKey,raw);if(backup){localStorage.setItem(N.config.backupKey,raw);N.state.dataControl.lastBackupAt=N.state.updatedAt;}return true;},
-    export(){return JSON.stringify({product:'NOVIQ',version:N.config.version,schemaVersion:7,exportedAt:now(),state:N.state},null,2);},
+    export(){return JSON.stringify({product:'VELQOR',version:N.config.version,schemaVersion:7,exportedAt:now(),state:N.state},null,2);},
     inspect(raw){const payload=JSON.parse(raw);const state=migrate(payload.state || payload);if(!validate(state))throw new Error('INVALID_NOVIQ_BACKUP');return {state,summary:{version:payload.version || state.version,exportedAt:payload.exportedAt || null,sportsIQ:state.sportsIQ,theses:state.theses.length,replays:state.replays.length}};},
     import(raw){const {state}=this.inspect(raw);localStorage.setItem(N.config.backupKey,JSON.stringify(N.state));N.state=state;N.state.dataControl.lastImportAt=now();this.save({backup:false});return N.state;},
     reset(){localStorage.removeItem(N.config.storageKey);N.state=migrate(defaults);this.save();return N.state;}, validate
