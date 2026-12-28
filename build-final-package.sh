@@ -36,19 +36,18 @@ rsync -a "$ROOT_DIR/" "$STAGE/source/" \
   --exclude='*.zip'
 
 # Build and verify lockfiles inside the staged copy. Do not package node_modules.
-npm install --global npm@11.21.2
-test "$(npm --version)" = "11.21.2"
+npx --yes npm@11.21.2 --version | grep -Fx '11.21.2'
 (
   cd "$STAGE/source"
-  npm install --ignore-scripts --no-fund
-  npm audit --audit-level=high
+  npx --yes npm@11.21.2 install --ignore-scripts --no-fund
+  npx --yes npm@11.21.2 audit --audit-level=high
   rm -rf node_modules
 )
 (
   cd "$STAGE/source/backend"
-  npm install --ignore-scripts --no-fund
-  npm audit fix --ignore-scripts --no-fund
-  npm audit --audit-level=high
+  npx --yes npm@11.21.2 install --ignore-scripts --no-fund
+  npx --yes npm@11.21.2 audit fix --ignore-scripts --no-fund
+  npx --yes npm@11.21.2 audit --audit-level=high
   rm -rf node_modules
 )
 
