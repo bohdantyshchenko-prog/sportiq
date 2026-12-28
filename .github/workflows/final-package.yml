@@ -1,0 +1,31 @@
+name: VELQOR Final Package
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source snapshot
+        uses: actions/checkout@v4
+
+      - name: Build standalone ZIP (without Git metadata)
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE_REF: ${{ github.head_ref || github.ref_name }}
+          CHECKOUT_SHA: ${{ github.sha }}
+        run: bash ./build-final-package.sh "$SOURCE_SHA" "$SOURCE_REF" "$CHECKOUT_SHA"
+
+      - name: Upload final package
+        uses: actions/upload-artifact@v4
+        with:
+          name: VELQOR-FINAL-PACKAGE-1.0
+          path: dist/VELQOR_FINAL_PACKAGE_1.0_2026-12-28.zip
+          if-no-files-found: error
+          retention-days: 30
