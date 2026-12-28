@@ -216,23 +216,14 @@ const normalizeMatch = (match: any): Prisma.MatchUncheckedCreateInput => ({
   payload: match as Prisma.InputJsonValue
 });
 
-app.get('/health', async () => ({
-  status: 'ok',
-  version: VERSION,
-  integrations: {
-    sports: Boolean(env.FOOTBALL_DATA_TOKEN),
-    ai: Boolean(openai),
-    push: pushConfigured
-  },
-  time: new Date().toISOString()
-}));
+app.get('/health', async () => ({ status: 'ok' }));
 
 app.get('/ready', async (_request, reply) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return { status: 'ready', version: VERSION };
+    return { status: 'ready' };
   } catch {
-    return reply.code(503).send({ status: 'not_ready', version: VERSION });
+    return reply.code(503).send({ status: 'not_ready' });
   }
 });
 
