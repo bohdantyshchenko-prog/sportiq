@@ -27,8 +27,11 @@ rsync -a "$ROOT_DIR/" "$STAGE/source/" \
   --exclude='test-results/' \
   --exclude='playwright-report/' \
   --exclude='blob-report/' \
-  --exclude='.env' \
-  --exclude='.env.*' \
+  --include='backend/.env.example' \
+  --exclude='/.env' \
+  --exclude='/.env.*' \
+  --exclude='**/.env' \
+  --exclude='**/.env.*' \
   --exclude='*.log' \
   --exclude='*.zip'
 
