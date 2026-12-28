@@ -81,7 +81,14 @@ rm -f "$ARCHIVE"
   zip -X -qr "$ARCHIVE" "VELQOR_FINAL_PACKAGE"
 )
 unzip -t "$ARCHIVE" >/dev/null
-if unzip -Z1 "$ARCHIVE" | grep -E '(^|/)\.git(/|$)|(^|/)node_modules(/|$)|(^|/)\.env($|\.)' >/dev/null; then
+if unzip -Z1 "$ARCHIVE" | grep -E '(^|/)\.git(/|$)|(^|/)node_modules(/|$)|(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example
+  echo "Package contains excluded metadata, dependencies or environment files." >&2
+  exit 1
+fi
+printf 'Created: %s\n' "$ARCHIVE"
+printf 'Archive SHA-256: '
+sha256sum "$ARCHIVE"
+ >/dev/null; then
   echo "Package contains excluded metadata, dependencies or environment files." >&2
   exit 1
 fi
